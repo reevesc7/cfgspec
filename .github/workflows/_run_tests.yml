@@ -1,0 +1,18 @@
+on:
+  workflow_call:
+    inputs:
+      python-version: { required: true, type: string }
+      uv-opts: {required: true, type: string }
+
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v8.3.2
+        with:
+          enable-cache: true
+          python-version: ${{ inputs.python-version }}
+      - run: uv sync ${{ inputs.uv-opts }}
+      - run: uv run --no-sync pytest
