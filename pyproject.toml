@@ -34,3 +34,21 @@ fallback_version = "0.0.0"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-v", "--tb=short", "--import-mode=importlib"]
+
+[tool.ruff]
+
+[tool.ruff.lint]
+select = [
+    "TID252",
+    "E",
+    "W",
+    "DOC",
+    "D",
+    "F",
+]
+ignore = [
+    "F401", # unused imports
+    "F811", # redefinition of unused name
+    "F821", # undefined name
+    "F841", # unused variable
+]
