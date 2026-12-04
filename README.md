@@ -3,6 +3,10 @@
 Specification logic for working with
 [ConfigSpace](https://github.com/automl/ConfigSpace)
 
+[![CI](https://github.com/reevesc7/configspec/actions/workflows/ci.yml/badge.svg)](
+    https://github.com/reevesc7/configspec/actions/workflows/ci.yml
+)
+
 ## Overview
 
 configspec provides an interface for ConfigSpace which allows for conditions
