@@ -24,6 +24,7 @@ from ConfigSpace.hyperparameters import Hyperparameter
 @dataclass(frozen=True)
 class ValueWrapper:
     """Wrapper used do keep values of constant and categorical hyperparameters safe."""
+
     value: Any
 
 
@@ -34,6 +35,7 @@ class ComposedArg:
     combine: Callable[..., Any]
 
     def keys(self) -> dict[str, str]:
+        """Retrieve a mapping of tags to full hyperparameter names."""
         return {tag: encode_tag(self.name, tag) for tag in self.tags}
 
 

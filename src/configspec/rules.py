@@ -45,6 +45,7 @@ class Rule(ABC):
     Rules reference the legal values of parents to determine
     whether children are active.
     """
+
     @abstractmethod
     def is_active(
         self,

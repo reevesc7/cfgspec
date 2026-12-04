@@ -28,6 +28,7 @@ class KwargParser:
     Unwraps wrapped values from constant and categorical hyperparameters.
     Composes composed field components into single arguments.
     """
+
     composed_args: tuple[ComposedArg, ...] = ()
 
     def __call__(self, kwargs: Mapping[str, Any]) -> dict[str, Any]:
