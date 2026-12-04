@@ -20,7 +20,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, fields, replace
 import inspect
 from types import MappingProxyType
-from typing import Any, Callable, ClassVar, Mapping, Self
+from typing import Any, Callable, ClassVar, Self
 
 from ConfigSpace import ConfigurationSpace
 import numpy as np
@@ -64,7 +64,7 @@ class Spec(ABC):
     def compile(
         self,
         target: Callable,
-        context: Mapping[str, Any] = {},
+        **context: Any,
     ) -> CompiledSpec:
         """Compile this spec against a given target callable and context.
 
@@ -73,7 +73,7 @@ class Spec(ABC):
         target must be compatible with 'inspecs.signature()'.
         """
         bindings = {
-            field.name: as_field(getattr(self, field.name)).bind(field.name, context)
+            field.name: as_field(getattr(self, field.name)).bind(field.name, **context)
             for field in fields(self)
         }
         parameters = inspect.signature(target).parameters
@@ -91,7 +91,7 @@ class Spec(ABC):
 
 def _validate_args(
     keywords: set[str],
-    parameters: MappingProxyType[str, inspect.Parameter],
+    parameters: Mapping[str, inspect.Parameter],
 ) -> None:
     if any(param.kind is param.VAR_KEYWORD for param in parameters.values()):
         return

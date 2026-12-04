@@ -1,4 +1,4 @@
-"""Shared fixtures for tests. """
+"""Shared fixtures for tests."""
 import pytest
 
 
