@@ -66,13 +66,13 @@ class Default(Field):
 
 @dataclass(frozen=True)
 class Derived(Field):
-    func: Callable[[Mapping[str, Any]], Any]
+    func: Callable
 
-    def __call__(self, context) -> Any:
-        return self.func(context)
+    def __call__(self, **context) -> Any:
+        return self.func(**context)
 
     def bind(self, name: str, **context: Any) -> Binding:
-        return as_field(self.func(context)).bind(name, **context)
+        return as_field(self.func(**context)).bind(name, **context)
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,7 +132,7 @@ def _rebuild(original: Any, items: Iterable[Any]) -> Any:
 
 def _resolve(value: Any, **context: Any) -> Any:
     if isinstance(value, Derived):
-        return _resolve(value(context), **context)
+        return _resolve(value(**context), **context)
     if isinstance(value, Const):
         return value.value
     if isinstance(value, Field):

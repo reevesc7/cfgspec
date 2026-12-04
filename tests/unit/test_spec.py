@@ -66,7 +66,7 @@ class ToyRidgeSpec(Spec):
     alpha: Any = DEFAULT
     fit_intercept: Any = DEFAULT
     solver: Any = DEFAULT
-    random_state: Any = Derived(lambda c: c["random_state"])
+    random_state: Any = Derived(lambda **c: c["random_state"])
 
 
 def sample_kwargs(
@@ -137,7 +137,9 @@ class TestCompile:
         assert compiled.sample(seed=0) == {"random_state": 5}
 
     def test_derived_bounds_respect_context(self, context):
-        spec = ToyRidgeSpec(alpha=searched_f(1.0e-3, Derived(lambda c: c["n_samples"])))
+        spec = ToyRidgeSpec(
+            alpha=searched_f(1.0e-3, Derived(lambda **c: c["n_samples"])),
+        )
         compiled = spec.compile(ToyRidge, **context)
         for kwargs in sample_kwargs(compiled.space, compiled.parser):
             assert 1.0e-3 <= kwargs["alpha"] <= context["n_samples"]
@@ -149,7 +151,7 @@ class TestCompile:
 
     def test_spec_compiles_against_different_contexts(self, context):
         spec = ToyRidgeSpec(
-            alpha=searched_f(1.0, Derived(lambda c: float(c["n_samples"]))),
+            alpha=searched_f(1.0, Derived(lambda **c: float(c["n_samples"]))),
         )
         small = spec.compile(ToyRidge, **{**context, "n_samples": 10})
         large = spec.compile(ToyRidge, **{**context, "n_samples": 1000})
@@ -336,7 +338,7 @@ class TestComposedEndToEnd:
                 return [value] * self.n
         spec = ToyRidgeSpec(alpha=Composed({
             "value": searched_f(0.1, 1.0),
-        }, Repeat(Derived(lambda c: c["n_features"]))))
+        }, Repeat(Derived(lambda **c: c["n_features"]))))
         assert len(compiled_alpha(spec, **context)) == context["n_features"]
 
 

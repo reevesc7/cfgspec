@@ -66,10 +66,10 @@ SVC_TABULAR = SVCSpec(
 SVC_EMBEDDING = SVCSpec(
     C=searched_f(1e-1, 1e2, log=True),
     kernel="rbf",
-    # Gamma search range, determined by 'context' kwargs at compile time.
+    # Gamma search range, determined by context kwargs at compile time.
     gamma=searched_f(
-        Derived(lambda context: 0.1 / context["n_features"]),
-        Derived(lambda context: 10.0 / context["n_features"]),
+        Derived(lambda **ctx: 0.1 / ctx["n_features"]),
+        Derived(lambda **ctx: 10.0 / ctx["n_features"]),
         log=True,
     ),
 )
@@ -122,7 +122,7 @@ mlp_tabular = MLP_TABULAR.replace(solver="sgd")
 # Compile against a target callable and optional context.
 compiled = mlp_tabular.compile(
     MLPClassifier,
-    # 'context' kwargs.
+    # Context kwargs.
     n_features=64,
     n_samples=1000,
     random_state=42,

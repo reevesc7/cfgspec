@@ -72,7 +72,7 @@ class TestSearched:
         assert(hparam.lower, hparam.upper) == (1, 9)
 
     def test_derived_bounds_are_resolved(self, context):
-        field = searched_i(1, Derived(lambda c: c["n_features"]))
+        field = searched_i(1, Derived(lambda **c: c["n_features"]))
         (hparam,) = field.bind("k", **context).hparams
         assert isinstance(hparam, IntegerHyperparameter)
         assert hparam.upper == context["n_features"]
@@ -101,18 +101,18 @@ class TestSearched:
 
 class TestDerived:
     def test_returning_a_plain_value_binds_a_constant(self, context):
-        (hparam,) = Derived(lambda c: c["n_features"]).bind("n", **context).hparams
+        (hparam,) = Derived(lambda **c: c["n_features"]).bind("n", **context).hparams
         assert isinstance(hparam, Constant)
         assert unwrap(hparam.value) == context["n_features"]
 
     def test_may_return_a_field(self, context):
-        derived = Derived(lambda c: searched_i(1, c["n_samples"]))
+        derived = Derived(lambda **c: searched_i(1, c["n_samples"]))
         (hparam,) = derived.bind("k", **context).hparams
         assert isinstance(hparam, IntegerHyperparameter)
         assert hparam.upper == context["n_samples"]
 
     def text_may_return_default(self, context):
-        derived = Derived(lambda c: DEFAULT)
+        derived = Derived(lambda **c: DEFAULT)
         assert derived.bind("k", **context).hparams == ()
 
 
@@ -147,7 +147,7 @@ class TestComposed:
                 return (a, self.n)
         field = Composed(
             {"a": searched_i(1, 2)},
-            NeedsFeatures(Derived(lambda c: c["n_features"])),
+            NeedsFeatures(Derived(lambda **c: c["n_features"])),
         )
         (arg,) = field.bind("p", **context).composed_args
         assert isinstance(arg.combine, NeedsFeatures)
