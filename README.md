@@ -5,11 +5,11 @@ Specification logic for working with
 
 ## Overview
 
-configspec provides an interface for ConfigSpace which allows defining
-conditions separately from hyperparameters.
+configspec provides an interface for ConfigSpace which allows for conditions
+to be defined separately from hyperparameters.
 Conditions may be specified in one place (a `Spec`) and used to define many
 different `ConfigurationSpace`.
-This eases defining many distinct spaces for the same targets.
+This facilitates defining many distinct spaces for a single target.
 
 For example, there may be several desirable hyperparameter ranges for a given
 scikit-learn model, each serving a different problem space:
@@ -17,12 +17,11 @@ scikit-learn model, each serving a different problem space:
 ```python
 from dataclasses import dataclass
 from typing import Callable
-from configspec import (Derived, Field, Gate, In, Is, Spec, DEFAULT,
+from configspec import (DEFAULT, Derived, Field, Gate, In, Is, Spec,
     searched_c, searched_f, searched_i)
 
 
-# Define the spec once.
-
+# Define the spec.
 @dataclass(frozen=True, kw_only=True)
 class SVCSpec(Spec):
     # Gates determine legal value combinations.
@@ -30,7 +29,6 @@ class SVCSpec(Spec):
         "degree": Gate(Is("kernel", "poly")),
         "gamma": Gate(In("kernel", frozenset({"rbf", "poly", "sigmoid"}))),
         "coef0": Gate(In("kernel", frozenset({"poly", "sigmoid"}))),
-        "break_ties": Gate(Is("decision_function_shape", "ovr")),
     })
 
     # Fields determine the names and accepted types of arguments.
@@ -88,18 +86,15 @@ from .foo import MLPClassifierSpec
 
 
 # Define a composer.
-
 def block(n_layers: int, layers_size: int) -> list[int]:
     return [layers_size] * n_layers
 
 
 # Invoke the composer in instantiations with 'Composed'.
-
 MLP_TABULAR = MLPClassifierSpec(
     # Automatically decomposes to two 'int' hyperparameters for sampling
     # and uses the above 'block()' to recompose to 'list[int]'.
     hidden_layer_sizes=Composed({
-        # Keys match argument names in 'block()'.
         "n_layers": searched_i(1, 3),
         "layers_size": searched_i(8, 128, log=True),
     }, block),
@@ -117,12 +112,10 @@ from .bar import MLP_TABULAR
 
 
 # Create a modified instance, if desired.
-
 mlp_tabular = MLP_TABULAR.replace(solver="sgd")
 
 
 # Compile against a target callable and optional context.
-
 context = {
     "n_features": 64,
     "n_samples": 1000,
@@ -135,7 +128,6 @@ assert isinstance(compiled.space, ConfigurationSpace)
 assert isinstance(compiled.parser, KwargParser)
 
 
-# Sample and post-process search spaces directly from the compiled result.
-
-mlp_classifier = compiled.target(**compiled.sample(seed=271828))
+# Sample and post-process search spaces directly from the result.
+mlp = compiled.target(**compiled.sample(seed=271828))
 ```
