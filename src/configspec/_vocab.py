@@ -14,6 +14,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+"""Sugar for the most common fields."""
+
 
 from typing import Any
 
@@ -23,23 +25,40 @@ from .fields import Default, Derived, Searched
 
 
 DEFAULT = Default()
+"""Field value meaning "do not pass this argument; defer to target's default"."""
 
 
 def searched_b(**kwargs: Any) -> Searched:
-    """Sugar for a True/False 'Searched(ConfigSpace.Categorical)' field."""
+    """Sugar for a 'Searched(ConfigSpace.Categorical)' field over True and False.
+
+    Keyword arguments are forwarded to 'ConfigSpace.Categorical'.
+    """
     return Searched(Categorical, items=(True, False), **kwargs)
 
 
 def searched_c(*items: Any | Derived, **kwargs: Any) -> Searched:
-    """Sugar for a 'Searched(ConfigSpace.Categorical)' field."""
+    """Sugar for a 'Searched(ConfigSpace.Categorical)' field.
+
+    Items may be any values, including 'None' and tuples, or 'Derived' values
+    resolved against the context at bind time. Keyword arguments (e.g.,
+    'default', 'weights') are forwarded to 'ConfigSpace.Categorical'.
+    """
     return Searched(Categorical, items=items, **kwargs)
 
 
 def searched_f(lo: float | Derived, hi: float | Derived, **kwargs: Any) -> Searched:
-    """Sugar for a 'Searched(ConfigSpace.Float)' field."""
+    """Sugar for a 'Searched(ConfigSpace.Float)' field over [lo, hi].
+
+    Bounds may be 'Derived' values. Keyword arguments (e.g., 'log', 'default')
+    are forwarded to 'ConfigSpace.Float'.
+    """
     return Searched(Float, bounds=(lo, hi), **kwargs)
 
 
 def searched_i(lo: int | Derived, hi: int | Derived, **kwargs: Any) -> Searched:
-    """Sugar for a 'Searched(ConfigSpace.Integer)' field."""
+    """Sugar for a 'Searched(ConfigSpace.Integer)' field over [lo, hi].
+
+    Bounds may be 'Derived' values. Keyword arguments (e.g., 'log', 'default')
+    are forwarded to 'ConfigSpace.Integer'.
+    """
     return Searched(Integer, bounds=(lo, hi), **kwargs)

@@ -14,6 +14,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+"""Conversion of sampled configurations into target keyword arguments."""
+
 
 from dataclasses import dataclass
 from typing import Any, Mapping
@@ -23,15 +25,25 @@ from .binding import ComposedArg, unbox
 
 @dataclass(frozen=True)
 class KwargParser:
-    """Parses outputted 'Configuration' to target callable arguments.
+    """Converts a sampled 'Configuration' into target keyword arguments.
 
-    Unwraps wrapped values from constant and categorical hyperparameters.
-    Composes composed field components into single arguments.
+    Unwraps the boxed values of constant and categorical hyperparameters, then
+    combines the parts of each composed argument into a single argument,
+    removing the part keys. Recipes are applied in order, so nested
+    compositions are combined before the compositions that contain them.
+
+    A composed argument whose parts are all absent (because it was gated off)
+    is omitted. A composed argument with only some parts present is an error.
+    The input mapping is not modified.
     """
 
     composed_args: tuple[ComposedArg, ...] = ()
 
     def __call__(self, kwargs: Mapping[str, Any]) -> dict[str, Any]:
+        """Return the target keyword arguments for one sampled configuration.
+
+        Raises 'ValueError' if only some parts of a composed argument are present.
+        """
         parsed = {key: unbox(value) for key, value in kwargs.items()}
         for composed in self.composed_args:
             active_keys = [key for key in composed.keys().values() if key in parsed]
