@@ -36,7 +36,7 @@ from ConfigSpace.hyperparameters import (
     OrdinalHyperparameter,
 )
 
-from .binding import unwrap
+from .binding import unbox
 
 
 class Rule(ABC):
@@ -194,7 +194,7 @@ class IsInstance(Rule):
         parent_matches = [
             choice
             for choice in parent_choices
-            if isinstance(unwrap(choice), self.kind)
+            if isinstance(unbox(choice), self.kind)
         ]
         if len(parent_matches) == 0:
             return False
@@ -260,7 +260,7 @@ def _choices_match(
     to_match: Iterable,
 ) -> bool | list[Any]:
     choices = _choices(hparam)
-    live_activating = [choice for choice in choices if unwrap(choice) in to_match]
+    live_activating = [choice for choice in choices if unbox(choice) in to_match]
     if len(live_activating) == 0:
         return False
     if len(live_activating) == len(choices):

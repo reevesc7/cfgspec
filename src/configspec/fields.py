@@ -14,15 +14,14 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, fields, is_dataclass, replace
-from typing import Any, Callable, Iterable, Mapping
+from typing import Any, Callable
 
 from ConfigSpace import Categorical
 from ConfigSpace.hyperparameters import Constant, Hyperparameter
 
-from .binding import Binding, ComposedArg, Field, encode_tag, wrap
+from .binding import Binding, ComposedArg, Field, encode_tag, box
 from .composers import AsSequence, sequence_tag
 
 
@@ -55,8 +54,8 @@ class Composed(Field):
 class Const(Field):
     value: Any
 
-    def bind(self, name: str, **context: Any) -> Binding:
-        return Binding((Constant(name, wrap(self.value)),))
+    def bind(self, name: str, **_context: Any) -> Binding:
+        return Binding((Constant(name, box(self.value)),))
 
 
 class Default(Field):
@@ -89,10 +88,10 @@ class Searched(Field):
     def bind(self, name: str, **context: Any) -> Binding:
         kwargs = _resolve(self.kwargs, **context)
         if self.factory is Categorical:
-            kwargs["items"] = tuple(wrap(item) for item in kwargs["items"])
+            kwargs["items"] = tuple(box(item) for item in kwargs["items"])
             default = kwargs.get("default")
             if default is not None:
-                kwargs["default"] = wrap(default)
+                kwargs["default"] = box(default)
         return Binding((self.factory(name, **kwargs),))
 
 

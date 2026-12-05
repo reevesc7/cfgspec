@@ -18,7 +18,7 @@
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-from .binding import ComposedArg, unwrap
+from .binding import ComposedArg, unbox
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,7 @@ class KwargParser:
     composed_args: tuple[ComposedArg, ...] = ()
 
     def __call__(self, kwargs: Mapping[str, Any]) -> dict[str, Any]:
-        parsed = {key: unwrap(value) for key, value in kwargs.items()}
+        parsed = {key: unbox(value) for key, value in kwargs.items()}
         for composed in self.composed_args:
             active_keys = [key for key in composed.keys().values() if key in parsed]
             if len(active_keys) == 0:

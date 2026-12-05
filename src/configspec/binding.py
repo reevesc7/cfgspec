@@ -22,9 +22,7 @@ from ConfigSpace.hyperparameters import Hyperparameter
 
 
 @dataclass(frozen=True)
-class ValueWrapper:
-    """Wrapper used do keep values of constant and categorical hyperparameters safe."""
-
+class ValueBox:
     value: Any
 
 
@@ -53,9 +51,12 @@ class Field(Protocol):
 def wrap(value: Any) -> ValueWrapper:
     return ValueWrapper(value)
 
+def box(value: Any) -> ValueBox:
+    return ValueBox(value)
 
-def unwrap(value: Any) -> Any:
-    return value.value if isinstance(value, ValueWrapper) else value
+
+def unbox(value: Any) -> Any:
+    return value.value if isinstance(value, ValueBox) else value
 
 
 def encode_tag(name: str, tag: str) -> str:
