@@ -114,6 +114,7 @@ class Spec(ABC):
     def compile(
         self,
         target: Callable,
+        /,
         **context: Any,
     ) -> CompiledSpec:
         """Compile this spec against a target callable and context arguments.

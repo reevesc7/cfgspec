@@ -55,7 +55,7 @@ class Composed(Field):
     parts: Mapping[str, Any]
     combine: Callable[..., Any]
 
-    def bind(self, name: str, **context: Any) -> Binding:
+    def bind(self, name: str, /, **context: Any) -> Binding:
         """Bind every part under its tagged name and record the combine recipe.
 
         Raises 'ValueError' if a part binds to nothing (e.g., 'DEFAULT').
@@ -89,7 +89,7 @@ class Const(Field):
 
     value: Any
 
-    def bind(self, name: str, **_context: Any) -> Binding:
+    def bind(self, name: str, /, **_context: Any) -> Binding:
         """Bind to a 'Constant' holding the boxed value."""
         return Binding((Constant(name, box(self.value)),))
 
@@ -100,7 +100,7 @@ class Default(Field):
     Binds to nothing. Use the 'DEFAULT' instance instead of creating new ones.
     """
 
-    def bind(self, _name: str, **_context: Any) -> Binding:
+    def bind(self, _name: str, /, **_context: Any) -> Binding:
         """Bind to nothing, so the argument is omitted."""
         return Binding()
 
@@ -120,11 +120,11 @@ class Derived(Field):
 
     func: Callable
 
-    def __call__(self, **context) -> Any:
+    def __call__(self, /, **context) -> Any:
         """Return the raw result of 'func(context)' without binding it."""
         return self.func(**context)
 
-    def bind(self, name: str, **context: Any) -> Binding:
+    def bind(self, name: str, /, **context: Any) -> Binding:
         """Compute the value from the context, and bind the result as a field."""
         return as_field(self.func(**context)).bind(name, **context)
 
@@ -145,7 +145,12 @@ class Searched(Field):
     factory: Callable[..., Hyperparameter]
     kwargs: dict[str, Any]
 
-    def __init__(self, factory: Callable[..., Hyperparameter], **kwargs: Any) -> None:
+    def __init__(
+        self,
+        factory: Callable[..., Hyperparameter],
+        /,
+        **kwargs: Any,
+    ) -> None:
         """Store the hyperparameter factory and a copy of its keyword arguments.
 
         Raises 'TypeError' if 'name' is passed.
@@ -155,7 +160,7 @@ class Searched(Field):
         object.__setattr__(self, "factory", factory)
         object.__setattr__(self, "kwargs", dict(kwargs))
 
-    def bind(self, name: str, **context: Any) -> Binding:
+    def bind(self, name: str, /, **context: Any) -> Binding:
         """Resolve the keyword arguments and build the named hyperparameter."""
         kwargs = _resolve(self.kwargs, **context)
         if self.factory is Categorical:
@@ -182,7 +187,7 @@ def as_field(value: Any) -> Field:
     return Const(value)
 
 
-def _resolve_composer(composer: Callable, **context: Any) -> Any:
+def _resolve_composer(composer: Callable, /, **context: Any) -> Any:
     """Return the composer with any 'Derived' dataclass fields resolved.
 
     Functions, 'partial' objects, and classes are returned unchanged.
@@ -204,7 +209,7 @@ def _rebuild(original: Any, items: Iterable[Any]) -> Any:
     return type(original)(items)
 
 
-def _resolve(value: Any, **context: Any) -> Any:
+def _resolve(value: Any, /, **context: Any) -> Any:
     """Resolve 'Derived' and 'Const' wrappers in a plain value.
 
     Recurses through tuples, lists, and dict values (not keys). Fields that
