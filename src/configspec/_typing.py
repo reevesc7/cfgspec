@@ -14,6 +14,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+"""Shared type aliases."""
+
 
 from collections.abc import Sequence
 
@@ -26,3 +28,4 @@ ToRng = (int
     | np.random.Generator
     | np.random.SeedSequence
     | None)
+"""Any type accepted as a seed by 'numpy.random.default_rng()'."""

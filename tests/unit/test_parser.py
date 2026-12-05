@@ -3,7 +3,7 @@ import pickle
 import pytest
 
 from configspec import KwargParser
-from configspec.binding import ComposedArg, wrap
+from configspec.binding import ComposedArg, box
 from configspec.composers import AsSequence
 
 
@@ -13,7 +13,7 @@ def arg(name="rng", tags=("0", "1")):
 
 def test_unwraps_plain_values():
     parser = KwargParser()
-    assert parser({"a": wrap(None), "b": 3}) == {"a": None, "b": 3}
+    assert parser({"a": box(None), "b": 3}) == {"a": None, "b": 3}
 
 
 def test_combines_tagged_keys_and_removes_them():

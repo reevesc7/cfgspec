@@ -19,7 +19,7 @@ from configspec import (
     searched_f,
     searched_i,
 )
-from configspec.binding import unwrap
+from configspec.binding import unbox
 from configspec.composers import AsSequence
 from configspec.fields import Const, as_field
 
@@ -48,7 +48,7 @@ class TestConst:
         binding = Const(value).bind("p", **context)
         (hparam,) = binding.hparams
         assert isinstance(hparam, Constant)
-        assert unwrap(hparam.value) == value
+        assert unbox(hparam.value) == value
 
     def test_non_is_a_real_value_not_default(self, context):
         assert len(Const(None).bind("p", **context).hparams) == 1
@@ -85,12 +85,12 @@ class TestSearched:
     def test_categorical_items_are_wrapped_and_roundtrip(self, context):
         field = searched_c("a", "b", default="b")
         (hparam,) = field.bind("c", **context).hparams
-        assert unwrap(hparam.default_value) == "b"
+        assert unbox(hparam.default_value) == "b"
 
     def test_searched_b_offers_both_booleans(self, context):
         (hparam,) = searched_b().bind("b", **context).hparams
         assert isinstance(hparam, CategoricalHyperparameter)
-        assert {unwrap(choice) for choice in hparam.choices} == {True, False}
+        assert {unbox(choice) for choice in hparam.choices} == {True, False}
 
     def test_bind_does_not_mutate_the_field(self, context):
         field = searched_c("a", "b", default="a")
@@ -103,7 +103,7 @@ class TestDerived:
     def test_returning_a_plain_value_binds_a_constant(self, context):
         (hparam,) = Derived(lambda **c: c["n_features"]).bind("n", **context).hparams
         assert isinstance(hparam, Constant)
-        assert unwrap(hparam.value) == context["n_features"]
+        assert unbox(hparam.value) == context["n_features"]
 
     def test_may_return_a_field(self, context):
         derived = Derived(lambda **c: searched_i(1, c["n_samples"]))

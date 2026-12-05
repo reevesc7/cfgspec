@@ -17,7 +17,7 @@ from configspec import (
     searched_c,
     searched_i,
 )
-from configspec.binding import Binding, unwrap
+from configspec.binding import Binding, unbox
 from configspec.fields import Const
 from configspec.gating import Gate, gate
 
@@ -70,7 +70,7 @@ class TestSearchedParent:
         assert names(hparams) == ["a", "c"]
         (condition,) = conditions
         assert isinstance(condition, InCondition)
-        assert [unwrap(v) for v in condition.values] == ["x"]
+        assert [unbox(v) for v in condition.values] == ["x"]
 
     def test_is_rule_produces_equals_condition(self):
         _, conditions = run(
@@ -250,7 +250,7 @@ class TestInactiveValue:
         )
         const = next(hparam for hparam in hparams if hparam.name == "c")
         assert isinstance(const, Constant)
-        assert unwrap(const.value) == 0
+        assert unbox(const.value) == 0
 
     def test_inactive_value_may_be_none(self):
         hparams, _ = run(
@@ -260,7 +260,7 @@ class TestInactiveValue:
         )
         const = next(hparam for hparam in hparams if hparam.name == "c")
         assert isinstance(const, Constant)
-        assert unwrap(const.value) is None
+        assert unbox(const.value) is None
 
     def test_no_constant_when_child_is_active(self):
         hparams, _ = run(

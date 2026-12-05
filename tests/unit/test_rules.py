@@ -25,7 +25,7 @@ from configspec import (
     searched_c,
     searched_i,
 )
-from configspec.binding import unwrap
+from configspec.binding import unbox
 from configspec.fields import Const
 
 
@@ -53,7 +53,7 @@ def lookup_of(*hparams):
 
 
 def values_of(condition: InCondition) -> list:
-    return [unwrap(value) for value in condition.values]
+    return [unbox(value) for value in condition.values]
 
 
 def test_rule_is_abstract():
@@ -102,7 +102,7 @@ class TestIs:
     def test_partial_match_is_an_equals_condition_with_one_value(self):
         out = Is("a", "x").is_active(CHILD, lookup_of(categorical("a", "x", "y")))
         assert isinstance(out, EqualsCondition)
-        assert unwrap(out.value) == "x"
+        assert unbox(out.value) == "x"
 
 
     def test_static_outcomes(self):
@@ -120,7 +120,7 @@ class TestNot:
     def test_partial_match_is_a_not_equals_condition(self):
         out = Not("a", "x").is_active(CHILD, lookup_of(categorical("a", "x", "y")))
         assert isinstance(out, NotEqualsCondition)
-        assert unwrap(out.value) == "x"
+        assert unbox(out.value) == "x"
 
     def test_static_outcomes_are_inverted(self):
         assert Not("a", "x").is_active(CHILD, lookup_of(const("a", "x"))) is False

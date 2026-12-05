@@ -134,5 +134,6 @@ assert isinstance(compiled.parser, KwargParser)
 
 
 # Sample and post-process search spaces directly from the result.
-mlp = compiled.target(**compiled.sample(seed=271828))
+compiled.seed(271828)
+mlp = compiled.target(**compiled.sample())
 ```

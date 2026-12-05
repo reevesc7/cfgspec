@@ -14,6 +14,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+"""Machinery for specifications and compilations thereof."""
+
 
 from abc import ABC
 from collections.abc import Mapping
@@ -36,14 +38,33 @@ class CompiledSpec:
     """Result of 'Spec.compile()'.
 
     Bundles the target callable, a 'ConfigurationSpace', and a 'KwargParser'.
+    The space and parser are meant to be used together: configurations sampled
+    from the space must be passed through the parser to get target arguments.
     """
+
     target: Callable
     space: ConfigurationSpace
     parser: KwargParser
 
-    def sample(self, seed: ToRng = None) -> dict[str, Any]:
+    def seed(self, seed: ToRng = None) -> None:
+        """Seed the configuration space.
+
+        'seed' may be anything 'numpy.random.default_rng()' accepts.
+        The seed determines the sequence of results from 'sample()' and
+        'space.sample_configuration()'. Each call reseeds the bound space.
+        """
         seed = np.random.default_rng(seed)
         self.space.seed(int(seed.integers(2 ** 32)))
+
+    def sample(self) -> dict[str, Any]:
+        """Sample one set of keyword arguments for the target.
+
+        A configuration is sampled from the bound space and passed through the
+        bound parser. If calling 'sample_configuration()' on the space directly,
+        pass the result through the parser before using it.
+
+        Usage: 'compiled.target(**compiled.sample())'.
+        """
         return self.parser(self.space.sample_configuration())
 
 
@@ -51,10 +72,39 @@ class CompiledSpec:
 class Spec(ABC):
     """Abstract class for specifications.
 
-    Inherit from this class to define a spec.
-    Add fields to the definition to define target arguments.
-    Set the value if the 'gates' class variable to define gates (i.e., conditions).
+    Inherit from this class (as a frozen, keyword-only dataclass) to define a
+    spec. Each dataclass field names a keyword argument of the target. A field
+    holds one of:
+
+    - 'DEFAULT': omit the argument and let the target decide.
+    - A plain value: pass the argument as a fixed value ('None' included).
+    - A 'Searched' field (or 'searched_*' helper): search over the argument.
+    - A 'Composed' field, or a tuple/list containing fields: build the argument
+      from several searched or fixed parts.
+    - A 'Derived' field: compute any of the above from the context arguments.
+
+    Set the 'gates' class variable to make arguments conditional on others.
+    Specs are plain data: create variants with 'replace()' and turn a spec
+    into a search space with 'compile()'.
+
+    Example:
+        @dataclass(frozen=True, kw_only=True)
+        class RidgeSpec(Spec):
+            gates = {"max_iter": Gate(In("solver", frozenset({"sag", "saga"})))}
+            alpha: Field | float = DEFAULT
+            solver: Field | str = DEFAULT
+            max_iter: Field | int = DEFAULT
+
+        spec = RidgeSpec(
+            alpha=searched_f(1e-3, 1e3, log=True),
+            solver=searched_c("auto", "sag"),
+        )
+        compiled = spec.compile(Ridge, context)
+        compiled.seed(0)
+        model = Ridge(**compiled.sample())
+
     """
+
     gates: ClassVar[Mapping[str, Gate]] = MappingProxyType({})
 
     def replace(self, **changes) -> Self:
@@ -66,11 +116,19 @@ class Spec(ABC):
         target: Callable,
         **context: Any,
     ) -> CompiledSpec:
-        """Compile this spec against a given target callable and context.
+        """Compile this spec against a target callable and context arguments.
 
-        The target's signature default is used to determine whether rules with
-        missing or gated-off parents evaluate to true or false. As such, the
-        target must be compatible with 'inspecs.signature()'.
+        "Context" keyword arguments supply the values that 'Derived' fields
+        read (e.g., the number of samples or features); the same spec can be
+        compiled against different contexts. Every field is bound, gating drops
+        or conditions arguments, and the result is a 'CompiledSpec' holding the
+        space and the parser.
+
+        The target's signature defaults decide how rules evaluate for parents
+        that are missing or gated off, so the target must work with
+        'inspect.signature()'. Raises 'ValueError' if a spec field is not an
+        argument of the target (unless it accepts '**kwargs'), plus the errors
+        documented on 'gate()'.
         """
         bindings = {
             field.name: as_field(getattr(self, field.name)).bind(field.name, **context)
@@ -93,6 +151,11 @@ def _validate_args(
     keywords: set[str],
     parameters: Mapping[str, inspect.Parameter],
 ) -> None:
+    """Raise 'ValueError' if spec fields name arguments the target cannot take.
+
+    Targets that accept '**kwargs' accept any name. Positional-only parameters
+    cannot be passed by keyword, so they count as unaccepted.
+    """
     if any(param.kind is param.VAR_KEYWORD for param in parameters.values()):
         return
     accepted_args = {

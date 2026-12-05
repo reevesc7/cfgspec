@@ -110,8 +110,9 @@ class TestCompile:
 
     def test_all_default_spec_is_empty(self, context):
         compiled = ToyKernelRidgeSpec().compile(ToyKernelRidge, **context)
+        compiled.seed(seed=0)
         assert names(compiled) == []
-        assert compiled.sample(seed=0) == {}
+        assert compiled.sample() == {}
 
     def test_pinned_values_appear_in_every_sample(self, context):
         spec = ToyRidgeSpec(fit_intercept=False, solver="svd")
@@ -121,20 +122,24 @@ class TestCompile:
 
     def test_none_is_not_omitted(self, context):
         compiled = ToyRidgeSpec(random_state=None).compile(ToyRidge, **context)
-        assert compiled.sample(seed=0) == {"random_state": None}
+        compiled.seed(seed=0)
+        assert compiled.sample() == {"random_state": None}
 
     def test_default_marker_omits_argument(self, context):
         compiled = ToyRidgeSpec(random_state=DEFAULT).compile(ToyRidge, **context)
-        assert compiled.sample(seed=0) == {}
+        compiled.seed(seed=0)
+        assert compiled.sample() == {}
 
     def test_context_values_flow_through(self, context):
         compiled = ToyRidgeSpec().compile(ToyRidge, **{**context, "random_state": 123})
-        assert compiled.sample(seed=0) == {"random_state": 123}
+        compiled.seed(seed=0)
+        assert compiled.sample() == {"random_state": 123}
 
     def test_context_may_be_any_mapping(self):
         context = MappingProxyType({"random_state": 5})
         compiled = ToyRidgeSpec().compile(ToyRidge, **context)
-        assert compiled.sample(seed=0) == {"random_state": 5}
+        compiled.seed(seed=0)
+        assert compiled.sample() == {"random_state": 5}
 
     def test_derived_bounds_respect_context(self, context):
         spec = ToyRidgeSpec(
@@ -190,35 +195,49 @@ class TestCompile:
 
 class TestCompiledSpecSample:
     def test_same_seed_gives_same_sample(self, compiled_kridge: CompiledSpec):
-        assert compiled_kridge.sample(seed=3) == compiled_kridge.sample(seed=3)
+        compiled_kridge.seed(seed=3)
+        first = compiled_kridge.sample()
+        compiled_kridge.seed(seed=3)
+        assert first == compiled_kridge.sample()
 
     def test_different_seeds_differ(self, compiled_kridge: CompiledSpec):
-        assert len({repr(compiled_kridge.sample(seed=seed)) for seed in range(20)}) > 1
+        results = set()
+        for seed in range(20):
+            compiled_kridge.seed(seed=seed)
+            results.add(repr(compiled_kridge.sample()))
+        assert len(results) > 1
+
+    def test_resampling_differs(self, compiled_kridge: CompiledSpec):
+        compiled_kridge.seed(seed=0)
+        assert len({repr(compiled_kridge.sample()) for _ in range(10)}) > 1
 
     def test_accepts_generator_as_seed(self, compiled_kridge: CompiledSpec):
-        compiled_kridge.sample(seed=np.random.default_rng(1))
+        compiled_kridge.seed(seed=np.random.default_rng(1))
 
     def test_unseeded_sampling_works(self, compiled_kridge: CompiledSpec):
         assert isinstance(compiled_kridge.sample(), dict)
 
     def test_samples_are_unwrapped_values(self, context):
-        spec = ToyRidgeSpec(
+        compiled = ToyRidgeSpec(
             solver=searched_c("svd", "cholesky"),
             fit_intercept=searched_c(True, False),
-        )
-        sample = spec.compile(ToyRidge, **context).sample(seed=0)
+        ).compile(ToyRidge, **context)
+        sample = compiled.sample()
         assert isinstance(sample["solver"], str)
         assert isinstance(sample["fit_intercept"], bool)
 
-    def test_sample_is_frest_dict_each_call(self, context):
+    def test_sample_is_fresh_dict_each_call(self, context):
         compiled = ToyRidgeSpec(solver="svd").compile(ToyRidge, **context)
-        first = compiled.sample(seed=0)
+        compiled.seed(seed=0)
+        first = compiled.sample()
         first["solver"] = "changed"
-        assert compiled.sample(seed=0)["solver"] == "svd"
+        compiled.seed(seed=0)
+        assert compiled.sample()["solver"] == "svd"
 
     def test_samples_construct_target(self, compiled_kridge: CompiledSpec):
         for seed in range(20):
-            compiled_kridge.target(**compiled_kridge.sample(seed=seed))
+            compiled_kridge.seed(seed=seed)
+            compiled_kridge.target(**compiled_kridge.sample())
 
     def test_compiled_spec_is_frozen(self, context):
         compiled = ToyRidgeSpec().compile(ToyRidge, **context)
@@ -266,7 +285,8 @@ class TestGatedSampling:
     def test_pinned_irrelevant_child_dropped(self):
         spec = ToyKernelRidgeSpec(kernel="linear", degree=3)
         compiled = spec.compile(ToyKernelRidge)
-        assert compiled.sample(seed=0) == {"kernel": "linear"}
+        compiled.seed(seed=0)
+        assert compiled.sample() == {"kernel": "linear"}
 
     def test_unset_parent_uses_sig_default(self):
         # 'kernel' default is "linear"
@@ -297,7 +317,8 @@ class TestComposedEndToEnd:
             if name.startswith("alpha")
         ] == ["alpha_@0", "alpha_@1"]
         for seed in range(5):
-            lo, hi = compiled.sample(seed=seed)["alpha"]
+            compiled.seed(seed=seed)
+            lo, hi = compiled.sample()["alpha"]
             assert 0.1 <= lo <= 1.0
             assert 2.0 <= hi <= 3.0
 
@@ -324,7 +345,8 @@ class TestComposedEndToEnd:
         )
         compiled = spec.compile(ToyKernelRidge, **context)
         for seed in range(30):
-            sample = compiled.sample(seed=seed)
+            compiled.seed(seed=seed)
+            sample = compiled.sample()
             assert ("gamma" in sample) == (sample["kernel"] == "rbf")
             assert not any("@" in key for key in sample)
 
@@ -343,21 +365,27 @@ class TestComposedEndToEnd:
 
 
 def compiled_alpha(spec: Spec, **context):
-    return spec.compile(ToyRidge, **context).sample(seed=0)["alpha"]
+    compiled = spec.compile(ToyRidge, **context)
+    compiled.seed(seed=0)
+    return compiled.sample()["alpha"]
 
 
 class TestPicklability:
     def test_compiled_spec_survives_pickling(self, compiled_kridge: CompiledSpec):
         clone: CompiledSpec = pickle.loads(pickle.dumps(compiled_kridge))
+        compiled_kridge.seed(seed=4)
+        clone.seed(seed=4)
         assert clone.space == compiled_kridge.space
         assert clone.parser == compiled_kridge.parser
-        assert clone.sample(seed=4) == compiled_kridge.sample(seed=4)
+        assert clone.sample() == compiled_kridge.sample()
 
     def test_composed_parser_survives_pickling(self, context):
         spec = ToyRidgeSpec(alpha=(searched_f(0.1, 1.0), searched_f(2.0, 3.0)))
         compiled = spec.compile(ToyRidge, **context)
         clone: CompiledSpec = pickle.loads(pickle.dumps(compiled))
-        assert clone.sample(seed=1) == compiled.sample(seed=1)
+        compiled.seed(seed=1)
+        clone.seed(seed=1)
+        assert clone.sample() == compiled.sample()
 
 
 def test_gate_naming_a_non_field_fails_at_compile(context):

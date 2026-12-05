@@ -14,6 +14,25 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+"""configspec: declarative specifications for ConfigSpace.
+
+A 'Spec' is a frozen dataclass whose fields mirror the keyword arguments of a
+target callable (e.g., an estimator class). Fields dictate what to do with each
+argument: leave it to the target ('DEFAULT'), pin a value, search over it
+('Searched, 'searched_*'), build it from several parts ('Composed'), or compute it
+from context variables ('Derived').
+'Gate's define conditional dependencies between fields.
+
+Compiling a spec against a target and context yields a 'CompiledSpec': a bundled
+'ConfigurationSpace' and 'KwargParser' that turns sampled configurations into
+keyword arguments for the target.
+
+    spec = MyRidgeSpec(alpha=searched_f(1e-3, 1e3, log=True))
+    compiled = spec.compile(Ridge, **context)
+    compiled.seed(0)
+    model = Ridge(**compiled.sample())
+"""
+
 
 from importlib.metadata import PackageNotFoundError, version
 
@@ -68,5 +87,5 @@ __all__ = [
 
 try:
     __version__ = version("configspec")
-except PackageNotFoundError as e:
+except PackageNotFoundError:
     __version__ = "0.0.0"
