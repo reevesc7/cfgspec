@@ -32,7 +32,7 @@ from ConfigSpace.hyperparameters import (
 )
 
 from ._vocab import DEFAULT
-from .binding import Binding, wrap
+from .binding import Binding, box
 from .fields import Default
 from .rules import Rule
 
@@ -94,7 +94,7 @@ def _default_const(
     default = parameters[name].default
     if default is inspect.Parameter.empty:
         raise ValueError(f"A value must be provided for {name!r}")
-    return Constant(name, wrap(default))
+    return Constant(name, box(default))
 
 
 def _check_conditional_parents(
@@ -138,7 +138,7 @@ def _gate_field(
     ]
     if any(outcome is False for outcome in outcomes):
         if gate.inactive_value is not DEFAULT:
-            gated.keep(name, (Constant(name, wrap(gate.inactive_value)),))
+            gated.keep(name, (Constant(name, box(gate.inactive_value)),))
         return
     conditions = [outcome for outcome in outcomes if not isinstance(outcome, bool)]
     if len(conditions) != 0:
