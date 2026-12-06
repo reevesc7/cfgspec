@@ -38,9 +38,9 @@ from ConfigSpace.hyperparameters import (
     Hyperparameter,
 )
 
+from ._binding import Binding, box
+from ._fields import Default
 from ._vocab import DEFAULT
-from .binding import Binding, box
-from .fields import Default
 from .rules import Rule
 
 

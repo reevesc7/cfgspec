@@ -29,7 +29,7 @@ from typing import Any, Callable
 from ConfigSpace import Categorical
 from ConfigSpace.hyperparameters import Constant, Hyperparameter
 
-from .binding import Binding, ComposedArg, Field, encode_tag, box
+from ._binding import Binding, ComposedArg, Field, encode_tag, box
 from .composers import AsSequence, sequence_tag
 
 

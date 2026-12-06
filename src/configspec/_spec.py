@@ -25,12 +25,10 @@ from types import MappingProxyType
 from typing import Any, Callable, ClassVar, Self
 
 from ConfigSpace import ConfigurationSpace
-import numpy as np
 
-from ._typing import ToRng
-from .fields import as_field
-from .gating import Gate, gate
-from .parser import KwargParser
+from ._fields import as_field
+from ._gating import Gate, gate
+from ._parser import KwargParser
 
 
 @dataclass(frozen=True)
@@ -46,15 +44,13 @@ class CompiledSpec:
     space: ConfigurationSpace
     parser: KwargParser
 
-    def seed(self, seed: ToRng = None) -> None:
+    def seed(self, seed: int) -> None:
         """Seed the configuration space.
 
-        'seed' may be anything 'numpy.random.default_rng()' accepts.
         The seed determines the sequence of results from 'sample()' and
         'space.sample_configuration()'. Each call reseeds the bound space.
         """
-        seed = np.random.default_rng(seed)
-        self.space.seed(int(seed.integers(2 ** 32)))
+        self.space.seed(seed)
 
     def sample(self) -> dict[str, Any]:
         """Sample one set of keyword arguments for the target.

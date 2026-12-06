@@ -19,9 +19,9 @@ from configspec import (
     searched_f,
     searched_i,
 )
-from configspec.binding import unbox
+from configspec._binding import unbox
+from configspec._fields import Const, as_field
 from configspec.composers import AsSequence
-from configspec.fields import Const, as_field
 
 
 class TestAsField:

@@ -3,23 +3,21 @@ from graphlib import CycleError
 import inspect
 
 import pytest
-from ConfigSpace.conditions import Condition, Conjunction, EqualsCondition, InCondition
+from ConfigSpace.conditions import Condition, Conjunction, InCondition
 from ConfigSpace.hyperparameters import Constant, Hyperparameter
 
 from configspec import (
     DEFAULT,
     Composed,
     Field,
-    In,
-    Is,
-    Not,
     Searched,
     searched_c,
     searched_i,
 )
-from configspec.binding import Binding, unbox
-from configspec.fields import Const
-from configspec.gating import Gate, gate
+from configspec._binding import Binding, unbox
+from configspec._fields import Const
+from configspec._gating import Gate, gate
+from configspec.rules import In, Is, Not
 
 
 def target(a="x", b="y", c=1, d=2):

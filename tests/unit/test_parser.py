@@ -3,7 +3,7 @@ import pickle
 import pytest
 
 from configspec import KwargParser
-from configspec.binding import ComposedArg, box
+from configspec._binding import ComposedArg, box
 from configspec.composers import AsSequence
 
 

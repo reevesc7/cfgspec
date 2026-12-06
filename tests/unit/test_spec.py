@@ -19,14 +19,13 @@ from configspec import (
     Composed,
     Derived,
     Gate,
-    In,
-    Is,
     KwargParser,
     Spec,
     searched_c,
     searched_f,
     searched_i,
 )
+from configspec.rules import In, Is
 
 
 @dataclass

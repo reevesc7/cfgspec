@@ -43,7 +43,7 @@ from ConfigSpace.hyperparameters import (
     OrdinalHyperparameter,
 )
 
-from .binding import unbox
+from ._binding import unbox
 
 
 class Rule(ABC):

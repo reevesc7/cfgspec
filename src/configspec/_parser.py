@@ -20,7 +20,7 @@
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-from .binding import ComposedArg, unbox
+from ._binding import ComposedArg, unbox
 
 
 @dataclass(frozen=True)

@@ -21,7 +21,7 @@ from typing import Any
 
 from ConfigSpace import Categorical, Float, Integer
 
-from .fields import Default, Derived, Searched
+from ._fields import Default, Derived, Searched
 
 
 DEFAULT = Default()
