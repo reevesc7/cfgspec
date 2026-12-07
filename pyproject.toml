@@ -17,7 +17,7 @@ dev = [
 ]
 
 [project.urls]
-Repository = "https://github.com/reevesc7/configspec.git"
+Repository = "https://github.com/reevesc7/cfgspec.git"
 
 [build-system]
 requires = ["hatchling", "hatch-vcs"]

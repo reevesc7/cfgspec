@@ -15,7 +15,7 @@
 # License along with this program.
 # If not, see <https://www.gnu.org/licenses/>.
 
-"""configspec: declarative specifications for ConfigSpace.
+"""cfgspec: declarative specifications for ConfigSpace.
 
 A `Spec` is a frozen dataclass whose fields mirror the keyword arguments of a
 target callable (e.g., an estimator class). Fields dictate what to do with each
@@ -72,6 +72,6 @@ __all__ = [
 
 
 try:
-    __version__ = version("configspec")
+    __version__ = version("cfgspec")
 except PackageNotFoundError:
     __version__ = "0.0.0"

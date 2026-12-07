@@ -1,15 +1,15 @@
-# configspec
+# cfgspec
 
 Specification logic for
 [ConfigSpace](https://github.com/automl/ConfigSpace)
 
-[![CI](https://github.com/reevesc7/configspec/actions/workflows/ci.yml/badge.svg)](
-    https://github.com/reevesc7/configspec/actions/workflows/ci.yml
+[![CI](https://github.com/reevesc7/cfgspec/actions/workflows/ci.yml/badge.svg)](
+    https://github.com/reevesc7/cfgspec/actions/workflows/ci.yml
 )
 
 ## Overview
 
-configspec provides an interface for ConfigSpace which allows for conditions
+cfgspec provides an interface for ConfigSpace which allows for conditions
 to be defined separately from hyperparameters.
 Conditions may be specified in one place (a `Spec`) and used to define many
 different `ConfigurationSpace`.
@@ -21,7 +21,7 @@ scikit-learn model, each serving a different problem space:
 ```python
 from dataclasses import dataclass
 from typing import Callable
-from configspec import (DEFAULT, Derived, Field, Gate, In, Is, Spec,
+from cfgspec import (DEFAULT, Derived, Field, Gate, In, Is, Spec,
     searched_c, searched_f, searched_i)
 
 
@@ -75,17 +75,17 @@ SVC_EMBEDDING = SVCSpec(
 )
 ```
 
-configspec also streamlines defining spaces with complex, nested arguments.
+cfgspec also streamlines defining spaces with complex, nested arguments.
 
 In raw ConfigSpace, arguments with complex types (e.g., tuples, lists, NumPy arrays)
 typically require defining one or more extra `Hyperparameter` which must be extracted
 from any resulting `Configuration` and converted to the complex type.
-configspec automatically generates extra `Hyperparameter` and parsers for such
+cfgspec automatically generates extra `Hyperparameter` and parsers for such
 cases.
 Developers need only define a callable to construct the complex value:
 
 ```python
-from configspec import Composed, searched_f, searched_i
+from cfgspec import Composed, searched_f, searched_i
 from .foo import MLPClassifierSpec
 
 
@@ -110,7 +110,7 @@ Compiling a `ConfigurationSpace` and the parser thereof is straightforward:
 
 ```python
 from ConfigSpace import ConfigurationSpace
-from configspec import KwargParser
+from cfgspec import KwargParser
 from sklearn.neural_network import MLPClassifier
 from .bar import MLP_TABULAR
 
