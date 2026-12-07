@@ -6,7 +6,7 @@ jobs:
   python-compat:
     strategy:
       matrix:
-        python-version: ["3.12", "3.15"]
+        python-version: ["3.11", "3.15"]
         resolution: ["--resolution lowest-direct", "--upgrade"]
     uses: ./.github/workflows/_run_tests.yml
     with:

@@ -4,7 +4,7 @@ description = "Specification logic for working with ConfigSpace"
 authors = [{ name = "Chris Reeves", email = "reeves.chris.allan@gmail.com" }]
 dynamic = ["version"]
 readme = "README.md"
-requires-python = ">=3.12,<3.16"
+requires-python = ">=3.11,<3.16"
 license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 dependencies = [
@@ -13,7 +13,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "pytest>=9.2.0",
+    "pytest>=9.0.0",
 ]
 
 [project.urls]
