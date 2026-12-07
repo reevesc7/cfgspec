@@ -5,8 +5,8 @@ authors = [{ name = "Chris Reeves", email = "reeves.chris.allan@gmail.com" }]
 dynamic = ["version"]
 readme = "README.md"
 requires-python = ">=3.12,<3.16"
-license = "GPL-3.0-or-later"
-license-files = ["LICENSE"]
+license = "LGPL-3.0-or-later"
+license-files = ["COPYING", "COPYING.LESSER"]
 dependencies = [
     "configspace>=1.1.1,<2.0.0",
 ]
