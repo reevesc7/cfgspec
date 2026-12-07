@@ -234,10 +234,6 @@ class TestChains:
         with pytest.raises(TypeError):
             run({"c": Gate(Is("a", "x"))}, a=parent, c=child())
 
-    def test_non_categorical_parent_raises(self):
-        with pytest.raises(TypeError):
-            run({"c": Gate(Is("a", 1))}, a=searched_i(1, 5), c=Const(1))
-
 
 class TestInactiveValue:
     def test_conatant_emitted_when_statically_inactive(self):

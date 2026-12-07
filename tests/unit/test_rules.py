@@ -4,7 +4,9 @@ from ConfigSpace import ConfigurationSpace
 from ConfigSpace.conditions import (
     AndConjunction,
     EqualsCondition,
+    GreaterThanCondition,
     InCondition,
+    LessThanCondition,
     NotEqualsCondition,
     OrConjunction,
 )
@@ -14,19 +16,24 @@ from ConfigSpace.hyperparameters import (
 )
 
 from configspec import (
+    Field,
+    searched_c,
+    searched_f,
+    searched_i,
+)
+from configspec._binding import unbox
+from configspec._fields import Const
+from configspec.rules import (
     AllOf,
     AnyOf,
-    Field,
+    Gt,
     In,
     Is,
     IsInstance,
+    Lt,
     Not,
     Rule,
-    searched_c,
-    searched_i,
 )
-from configspec.binding import unbox
-from configspec.fields import Const
 
 
 def hparam(field: Field, name: str) -> Hyperparameter:
@@ -58,14 +65,24 @@ def values_of(condition: InCondition) -> list:
 
 def test_rule_is_abstract():
     with pytest.raises(TypeError):
-        Rule() # type: ignore[abstract]
+        Rule() # type: ignore
 
 
 class TestIn:
     def test_partial_match_is_an_in_condition(self):
         rule = In("a", frozenset({"x"}))
         out = rule.is_active(CHILD, lookup_of(categorical("a", "x", "y")))
-        assert isinstance(out, InCondition) and values_of(out) == ["x"]
+        assert isinstance(out, InCondition)
+        assert values_of(out) == ["x"]
+        rule = In("a", frozenset({"x", 1}))
+        out = rule.is_active(CHILD, lookup_of(categorical("a", "x", 1, 2)))
+        assert isinstance(out, InCondition)
+        assert values_of(out) == ["x", 1]
+        out = rule.is_active(CHILD, lookup_of(
+            hparam(searched_i(1, 3), "a")
+        ))
+        assert isinstance(out, InCondition)
+        assert values_of(out) == [1]
 
     def test_values_follow_parent_choice_order(self):
         rule = In("a", frozenset({"z", "x"}))
@@ -73,13 +90,16 @@ class TestIn:
         assert isinstance(out, InCondition)
         assert values_of(out) == ["x", "z"]
 
-    def test_all_choices_match_it_true(self):
+    def test_all_choices_match_is_true(self):
         rule = In("a", frozenset({"x", "y"}))
         assert rule.is_active(CHILD, lookup_of(categorical("a", "x", "y"))) is True
+        rule = In("a", frozenset({1, 2, 3}))
+        assert rule.is_active(CHILD, lookup_of(hparam(searched_i(1, 2), "a"))) is True
 
     def test_no_choices_match_is_false(self):
         rule = In("a", frozenset({"q"}))
         assert rule.is_active(CHILD, lookup_of(categorical("a", "x", "y"))) is False
+        assert rule.is_active(CHILD, lookup_of(hparam(searched_i(1, 2), "a"))) is False
 
     def test_constant_parent_folds_statically(self):
         rule = In("a", frozenset({"x"}))
@@ -90,44 +110,62 @@ class TestIn:
         rule = In("a", frozenset({None}))
         assert rule.is_active(CHILD, lookup_of(const("a", None))) is True
 
-    def test_non_categorical_parent_raises(self):
-        with pytest.raises(TypeError):
-            In("a", frozenset({1})).is_active(CHILD, lookup_of(
-                hparam(searched_i(1, 3), "a")
-            ))
-
-
 
 class TestIs:
-    def test_partial_match_is_an_equals_condition_with_one_value(self):
+    def test_partial_match_is_an_in_condition_with_one_value(self):
         out = Is("a", "x").is_active(CHILD, lookup_of(categorical("a", "x", "y")))
-        assert isinstance(out, EqualsCondition)
-        assert unbox(out.value) == "x"
+        assert isinstance(out, InCondition)
+        assert values_of(out) == ["x"]
 
-
-    def test_static_outcomes(self):
+    def test_static_categorical_outcomes(self):
         assert Is("a", "x").is_active(CHILD, lookup_of(const("a", "x"))) is True
         assert Is("a", "x").is_active(CHILD, lookup_of(const("a", "y"))) is False
         assert Is("a", "q").is_active(CHILD, lookup_of(
             categorical("a", "x", "y")
         )) is False
 
+    def test_static_numerical_outcomes(self):
+        assert Is("a", 1).is_active(CHILD, lookup_of(
+            hparam(searched_i(2, 10), "a")
+        )) is False
+        assert Is("a", "x").is_active(CHILD, lookup_of(
+            hparam(searched_i(2, 10), "a")
+        )) is False
+
     def test_single_choice_parent_matching_is_true(self):
         assert Is("a", "x").is_active(CHILD, lookup_of(categorical("a", "x"))) is True
 
+    def test_numerical_parent_becomes_eq_condition(self):
+        out = Is("a", 1).is_active(CHILD, lookup_of(hparam(searched_i(1, 3), "a")))
+        assert isinstance(out, EqualsCondition)
+        assert out.value == 1
+
 
 class TestNot:
-    def test_partial_match_is_a_not_equals_condition(self):
-        out = Not("a", "x").is_active(CHILD, lookup_of(categorical("a", "x", "y")))
-        assert isinstance(out, NotEqualsCondition)
-        assert unbox(out.value) == "x"
+    def test_partial_match_is_an_in_condition(self):
+        out = Not("a", "x").is_active(CHILD, lookup_of(categorical("a", "x", "y", 1)))
+        assert isinstance(out, InCondition)
+        assert values_of(out) == ["y", 1]
 
-    def test_static_outcomes_are_inverted(self):
+    def test_static_categorical_outcomes(self):
         assert Not("a", "x").is_active(CHILD, lookup_of(const("a", "x"))) is False
         assert Not("a", "x").is_active(CHILD, lookup_of(const("a", "y"))) is True
         assert Not("a", "q").is_active(CHILD, lookup_of(
             categorical("a", "x", "y")
         )) is True
+
+    def test_static_numerical_outcomes(self):
+        assert Not("a", 1).is_active(CHILD, lookup_of(
+            hparam(searched_i(2, 10), "a")
+        )) is True
+        assert Not("a", "x").is_active(CHILD, lookup_of(
+            hparam(searched_i(2, 10), "a")
+        )) is True
+
+    def test_numerical_parent_becomes_ne_condition(self):
+        out = Not("a", 1).is_active(CHILD, lookup_of(hparam(searched_i(1, 3), "a")))
+        assert isinstance(out, NotEqualsCondition)
+        assert out.value == 1
 
 
 class TestIsInstance:
@@ -145,13 +183,81 @@ class TestIsInstance:
         assert isinstance(out, InCondition)
         assert values_of(out) == ["x", 3]
 
-    def test_static_outcomes(self):
+    def test_static_categorical_outcomes(self):
         assert IsInstance("a", str).is_active(CHILD, lookup_of(
             categorical("a", "x", "y")
         )) is True
         assert IsInstance("a", int).is_active(CHILD, lookup_of(
             categorical("a", "x", "y")
         )) is False
+
+    def test_static_numerical_outcomes(self):
+        assert IsInstance("a", int).is_active(CHILD, lookup_of(
+            hparam(searched_i(1, 3), "a")
+        )) is True
+        assert IsInstance("a", int).is_active(CHILD, lookup_of(
+            hparam(searched_f(1, 3), "a")
+        )) is False
+
+
+class TestGt:
+    def test_partial_match(self):
+        out = Gt("a", 1).is_active(CHILD, lookup_of(
+            categorical("a", 1, 3)
+        ))
+        assert isinstance(out, InCondition)
+        assert values_of(out) == [3]
+
+    def test_static_categorical_outcomes(self):
+        assert Gt("a", 0).is_active(CHILD, lookup_of(
+            categorical("a", 1, 3, 2)
+        )) is True
+        assert Gt("a", 3).is_active(CHILD, lookup_of(
+            categorical("a", 1, 3, 2)
+        )) is False
+
+    def test_static_numerical_outcomes(self):
+        assert Gt("a", 1).is_active(CHILD, lookup_of(
+            hparam(searched_i(-1, 1), "a")
+        )) is False
+        assert Gt("a", 1).is_active(CHILD, lookup_of(
+            hparam(searched_i(2, 10), "a")
+        )) is True
+
+    def test_numerical_parent_becomes_gt_condition(self):
+        out = Gt("a", 1).is_active(CHILD, lookup_of(hparam(searched_i(1, 3), "a")))
+        assert isinstance(out, GreaterThanCondition)
+        assert out.value == 1
+
+
+class TestLt:
+    def test_partial_match(self):
+        out = Lt("a", 3).is_active(CHILD, lookup_of(
+            categorical("a", 1, 3)
+        ))
+        assert isinstance(out, InCondition)
+        assert values_of(out) == [1]
+
+    def test_static_categorical_outcomes(self):
+        assert Lt("a", 4).is_active(CHILD, lookup_of(
+            categorical("a", 1, 3, 2)
+        )) is True
+        assert Lt("a", 1).is_active(CHILD, lookup_of(
+            categorical("a", 1, 3, 2)
+        )) is False
+
+    def test_static_numerical_outcomes(self):
+        assert Lt("a", 1).is_active(CHILD, lookup_of(
+            hparam(searched_i(1, 2), "a")
+        )) is False
+        assert Lt("a", 1).is_active(CHILD, lookup_of(
+            hparam(searched_i(-4, 0), "a")
+        )) is True
+
+    def test_numerical_parent_becomes_gt_condition(self):
+        out = Lt("a", 2).is_active(CHILD, lookup_of(hparam(searched_i(1, 3), "a")))
+        assert isinstance(out, LessThanCondition)
+        assert out.value == 2
 
 
 class TestCombinators:

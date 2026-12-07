@@ -210,8 +210,9 @@ class TestCompiledSpecSample:
         compiled_kridge.seed(seed=0)
         assert len({repr(compiled_kridge.sample()) for _ in range(10)}) > 1
 
-    def test_accepts_generator_as_seed(self, compiled_kridge: CompiledSpec):
-        compiled_kridge.seed(seed=np.random.default_rng(1))
+    def test_generator_seed_raises(self, compiled_kridge: CompiledSpec):
+        with pytest.raises(TypeError):
+            compiled_kridge.seed(seed=np.random.default_rng(1)) # type: ignore
 
     def test_unseeded_sampling_works(self, compiled_kridge: CompiledSpec):
         assert isinstance(compiled_kridge.sample(), dict)
