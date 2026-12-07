@@ -159,8 +159,8 @@ class TestCompile:
         )
         small = spec.compile(ToyRidge, **{**context, "n_samples": 10})
         large = spec.compile(ToyRidge, **{**context, "n_samples": 1000})
-        assert small.space["alpha"].upper == 10 # type: ignore[misc]
-        assert large.space["alpha"].upper == 1000 # type: ignore[misc]
+        assert small.space["alpha"].upper == 10 # type: ignore
+        assert large.space["alpha"].upper == 1000 # type: ignore
 
     def test_compile_does_not_mutate_spec(self, context, full_kernel_ridge: Spec):
         before = full_kernel_ridge
@@ -178,7 +178,7 @@ class TestCompile:
 
     def test_spec_is_frozen(self):
         with pytest.raises(FrozenInstanceError):
-            ToyRidgeSpec().alpha = 1 # type: ignore[misc]
+            ToyRidgeSpec().alpha = 1 # type: ignore
 
     def test_spec_compiles_against_different_targets(self, context):
         # Only the signature matters; a different target with
@@ -242,7 +242,7 @@ class TestCompiledSpecSample:
     def test_compiled_spec_is_frozen(self, context):
         compiled = ToyRidgeSpec().compile(ToyRidge, **context)
         with pytest.raises(FrozenInstanceError):
-            compiled.target = ToyKernelRidge # type: ignore[misc]
+            compiled.target = ToyKernelRidge # type: ignore
 
 
 class TestGatedSampling:

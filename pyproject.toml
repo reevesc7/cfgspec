@@ -44,6 +44,11 @@ select = [
     "W",
     "D",
     "F",
+    "PYI",
+    "F401",  # unused imports
+    "F811",  # redefinition of unused name
+    "F821",  # undefined name
+    "F841",  # unused variable
 ]
 
 [tool.ruff.lint.per-file-ignores]
