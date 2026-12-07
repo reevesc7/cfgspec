@@ -17,7 +17,7 @@
 """Sugar for the most common fields."""
 
 
-from typing import Any
+from typing import Any, SupportsFloat, SupportsIndex
 
 from ConfigSpace import Categorical, Float, Integer
 
@@ -46,7 +46,11 @@ def searched_c(*items: Any | Derived, **kwargs: Any) -> Searched:
     return Searched(Categorical, items=items, **kwargs)
 
 
-def searched_f(lo: float | Derived, hi: float | Derived, **kwargs: Any) -> Searched:
+def searched_f(
+    lo: SupportsFloat | Derived,
+    hi: SupportsFloat | Derived,
+    **kwargs: Any,
+) -> Searched:
     """Sugar for a 'Searched(ConfigSpace.Float)' field over [lo, hi].
 
     Bounds may be 'Derived' values. Keyword arguments (e.g., 'log', 'default')
@@ -55,7 +59,11 @@ def searched_f(lo: float | Derived, hi: float | Derived, **kwargs: Any) -> Searc
     return Searched(Float, bounds=(lo, hi), **kwargs)
 
 
-def searched_i(lo: int | Derived, hi: int | Derived, **kwargs: Any) -> Searched:
+def searched_i(
+    lo: SupportsIndex | Derived,
+    hi: SupportsIndex | Derived,
+    **kwargs: Any,
+) -> Searched:
     """Sugar for a 'Searched(ConfigSpace.Integer)' field over [lo, hi].
 
     Bounds may be 'Derived' values. Keyword arguments (e.g., 'log', 'default')

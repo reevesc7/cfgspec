@@ -40,9 +40,9 @@ class AsRange:
 
     def __call__(
         self,
-        lo: float | int,
-        width: float | int,
-        hi_bound: float | int | None = None,
+        lo: float,
+        width: float,
+        hi_bound: float | None = None,
     ) -> Sequence[float | int]:
         """Return 'kind((lo, min(lo + width, hi_bound)))'."""
         if hi_bound is None:
