@@ -34,9 +34,9 @@ from ._parser import KwargParser
 
 @dataclass(frozen=True)
 class CompiledSpec:
-    """Result of 'Spec.compile()'.
+    """Result of `Spec.compile()`.
 
-    Bundles the target callable, a 'ConfigurationSpace', and a 'KwargParser'.
+    Bundles the target callable, a `ConfigurationSpace`, and a `KwargParser`.
     The space and parser are meant to be used together: configurations sampled
     from the space must be passed through the parser to get target arguments.
     """
@@ -48,8 +48,8 @@ class CompiledSpec:
     def seed(self, seed: int) -> None:
         """Seed the configuration space.
 
-        The seed determines the sequence of results from 'sample()' and
-        'space.sample_configuration()'. Each call reseeds the bound space.
+        The seed determines the sequence of results from `sample()` and
+        `space.sample_configuration()`. Each call reseeds the bound space.
         """
         self.space.seed(seed)
 
@@ -57,10 +57,10 @@ class CompiledSpec:
         """Sample one set of keyword arguments for the target.
 
         A configuration is sampled from the bound space and passed through the
-        bound parser. If calling 'sample_configuration()' on the space directly,
+        bound parser. If calling `sample_configuration()` on the space directly,
         pass the result through the parser before using it.
 
-        Usage: 'compiled.target(**compiled.sample())'.
+        Usage: ``compiled.target(**compiled.sample())``.
         """
         return self.parser(self.space.sample_configuration())
 
@@ -73,16 +73,16 @@ class Spec(ABC):
     spec. Each dataclass field names a keyword argument of the target. A field
     holds one of:
 
-    - 'DEFAULT': omit the argument and let the target decide.
-    - A plain value: pass the argument as a fixed value ('None' included).
-    - A 'Searched' field (or 'searched_*' helper): search over the argument.
-    - A 'Composed' field, or a tuple/list containing fields: build the argument
+    - ``DEFAULT``: omit the argument and let the target decide.
+    - A plain value: pass the argument as a fixed value (``None`` included).
+    - A `Searched` field (or ``searched_*()`` helper): search over the argument.
+    - A `Composed` field, or a tuple/list containing fields: build the argument
       from several searched or fixed parts.
-    - A 'Derived' field: compute any of the above from the context arguments.
+    - A `Derived` field: compute any of the above from the context arguments.
 
-    Set the 'gates' class variable to make arguments conditional on others.
-    Specs are plain data: create variants with 'replace()' and turn a spec
-    into a search space with 'compile()'.
+    Set the `gates` class variable to make arguments conditional on others.
+    Specs are plain data: create variants with `replace()` and turn a spec
+    into a search space with `compile()`.
 
     Example:
         @dataclass(frozen=True, kw_only=True)
@@ -116,17 +116,17 @@ class Spec(ABC):
     ) -> CompiledSpec:
         """Compile this spec against a target callable and context arguments.
 
-        "Context" keyword arguments supply the values that 'Derived' fields
+        "Context" keyword arguments supply the values that `Derived` fields
         read (e.g., the number of samples or features); the same spec can be
         compiled against different contexts. Every field is bound, gating drops
-        or conditions arguments, and the result is a 'CompiledSpec' holding the
+        or conditions arguments, and the result is a `CompiledSpec` holding the
         space and the parser.
 
         The target's signature defaults decide how rules evaluate for parents
         that are missing or gated off, so the target must work with
-        'inspect.signature()'. Raises 'ValueError' if a spec field is not an
-        argument of the target (unless it accepts '**kwargs'), plus the errors
-        documented on 'gate()'.
+        `inspect.signature()`. Raises `ValueError` if a spec field is not an
+        argument of the target (unless it accepts ``**kwargs``), plus the errors
+        documented on `gate()`.
         """
         bindings = {
             field.name: as_field(getattr(self, field.name)).bind(field.name, **context)
@@ -142,16 +142,18 @@ class Spec(ABC):
             for binding in bindings.values()
             for arg in binding.composed_args
         ))
-        return CompiledSpec(target, space, parser)
+        return CompiledSpec(target, space, parser, frozenset(
+            field.name for field in fields(self)
+        ))
 
 
 def _validate_args(
     keywords: set[str],
     parameters: Mapping[str, inspect.Parameter],
 ) -> None:
-    """Raise 'ValueError' if spec fields name arguments the target cannot take.
+    """Raise `ValueError` if spec fields name arguments the target cannot take.
 
-    Targets that accept '**kwargs' accept any name. Positional-only parameters
+    Targets that accept ``**kwargs`` accept any name. Positional-only parameters
     cannot be passed by keyword, so they count as unaccepted.
     """
     if any(param.kind is param.VAR_KEYWORD for param in parameters.values()):

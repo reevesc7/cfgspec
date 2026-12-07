@@ -17,9 +17,9 @@
 
 """Gating: dropping arguments that can never be active and conditioning the rest.
 
-A 'Gate' attaches a 'Rule' to a spec field. 'gate()' evaluates the rules of all
+A `Gate` attaches a `Rule` to a spec field. `gate()` evaluates the rules of all
 fields against what actually ended up in the space and returns the
-hyperparameters and conditions to add to a 'ConfigurationSpace'.
+hyperparameters and conditions to add to a `ConfigurationSpace`.
 """
 
 
@@ -52,11 +52,11 @@ _ParamMap = MappingProxyType[str, inspect.Parameter]
 class Gate:
     """Makes a spec field's activity depend on a rule.
 
-    'rule' decides when the field is active. 'inactive_value' is passed to the
+    `rule` decides when the field is active. `inactive_value` is passed to the
     target when the rule is statically false (e.g., a pinned parent that never
-    satisfies it); 'DEFAULT' omits the argument. When the rule becomes a
+    satisfies it); ``DEFAULT`` omits the argument. When the rule becomes a
     ConfigSpace condition, the argument is simply absent while inactive, so a
-    non-default 'inactive_value' is rejected there.
+    non-default `inactive_value` is rejected there.
     """
 
     rule: Rule
@@ -67,8 +67,8 @@ class Gate:
 class _Gated:
     """Accumulates the fields that survive gating and what rules can see of them.
 
-    'simple' maps field names to their single hyperparameter, 'composed' holds
-    names of multi-part fields (which cannot be parents), and 'conditionals'
+    `simple` maps field names to their single hyperparameter, `composed` holds
+    names of multi-part fields (which cannot be parents), and `conditionals`
     holds fields that ended up with conditions.
     """
 
@@ -87,11 +87,11 @@ class _Gated:
             self.composed.add(name)
 
     def lookup(self, name: str, parameters: _ParamMap) -> Hyperparameter:
-        """Return the hyperparameter a rule should evaluate for 'name'.
+        """Return the hyperparameter a rule should evaluate for ``name``.
 
         Fields that are absent or were gated off fall back to the target's
         signature default, which is what the target will actually use.
-        Raises 'TypeError' for composed fields.
+        Raises `TypeError` for composed fields.
         """
         if (hparam := self.simple.get(name)) is not None:
             return hparam
@@ -104,7 +104,7 @@ class _Gated:
 def _gating_order(gates: Mapping[str, Gate], names: Iterable[str]) -> list[str]:
     """Order field names so that every gate's parents come before it.
 
-    Raises 'graphlib.CycleError' if the gates are cyclic.
+    Raises `graphlib.CycleError` if the gates are cyclic.
     """
     graph = {
         name: gates[name].rule.parents() if name in gates else set()
@@ -117,9 +117,9 @@ def _default_const(
     name: str,
     parameters: _ParamMap,
 ) -> Constant:
-    """Return a constant holding the target's default for 'name'.
+    """Return a constant holding the target's default for ``name``.
 
-    Raises 'ValueError' if the target has no such parameter or the parameter
+    Raises `ValueError` if the target has no such parameter or the parameter
     has no default.
     """
     if name not in parameters:
@@ -143,9 +143,9 @@ def _check_conditional_parents(
     ConfigSpace treats a condition on an inactive parent as false, but the
     target then uses the parent's signature default, which may satisfy the
     rule. For each leaf that reads a conditionally active parent, evaluate it
-    against the parent's default and raise 'ValueError' if that is true.
+    against the parent's default and raise `ValueError` if that is true.
     """
-    # 'AllOf' with a statically false parent and at least one conditional parent
+    # `AllOf` with a statically false parent and at least one conditional parent
     # raises, even though it would be okay to accept. Extra logic can be implemented
     # to handle this case, if proves relevant.
     for leaf in rule.leaves():
@@ -159,7 +159,7 @@ def _check_conditional_parents(
             raise ValueError(f"{name!r} is conditioned on conditional field(s) "
                 f"{sorted(risky)}, whose defaults satisfy the rule when they are "
                 "inactive, which ConfigSpace cannot express. Restructuring gates "
-                "may help: e.g., replacing 'Not' rules with 'In' or 'Is'")
+                "may help: e.g., replacing `Not` rules with `In` or `Is`")
 
 
 def _gate_field(
@@ -169,7 +169,7 @@ def _gate_field(
     gated: _Gated,
     parameters: _ParamMap,
 ) -> None:
-    """Evaluate one gated field's rule and record the outcome in 'gated'.
+    """Evaluate one gated field's rule and record the outcome in ``gated``.
 
     A field with several hyperparameters (a composed field) is dropped if any
     part's rule is false, so a partial argument is never produced.
@@ -206,16 +206,16 @@ def gate(
 ) -> tuple[list[Hyperparameter], list[Condition | Conjunction]]:
     """Drop fields whose rules can never be true and attach conditions to the rest.
 
-    'gates' maps field names to gates, 'bindings' maps every spec field to its
-    binding, and 'parameters' is the target's signature. Fields are visited
+    ``gates`` maps field names to gates, ``bindings`` maps every spec field to its
+    binding, and ``parameters`` is the target's signature. Fields are visited
     parents-first, so each rule sees which of its parents survived and whether
     they are themselves conditional. Parents that are absent or were dropped
     are evaluated at their signature defaults.
 
     Returns the hyperparameters to add to the space, then the conditions
-    (add them in that order). Raises 'KeyError' for a gate on a name that is
-    not a spec field, 'ValueError' for rules ConfigSpace cannot express
-    faithfully or parents without a usable default, and 'TypeError' for
+    (add them in that order). Raises `KeyError` for a gate on a name that is
+    not a spec field, `ValueError` for rules ConfigSpace cannot express
+    faithfully or parents without a usable default, and `TypeError` for
     composed or non-categorical parents.
     """
     if unknown := gates.keys() - bindings.keys():

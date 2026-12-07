@@ -26,7 +26,7 @@ from ._binding import ComposedArg, unbox
 
 @dataclass(frozen=True)
 class KwargParser:
-    """Converts a sampled 'Configuration' into target keyword arguments.
+    """Converts a sampled `Configuration` into target keyword arguments.
 
     Unwraps the boxed values of constant and categorical hyperparameters, then
     combines the parts of each composed argument into a single argument,
@@ -43,7 +43,7 @@ class KwargParser:
     def __call__(self, kwargs: Mapping[str, Any]) -> dict[str, Any]:
         """Return the target keyword arguments for one sampled configuration.
 
-        Raises 'ValueError' if only some parts of a composed argument are present.
+        Raises `ValueError` if only some parts of a composed argument are present.
         """
         parsed = {key: unbox(value) for key, value in kwargs.items()}
         for composed in self.composed_args:

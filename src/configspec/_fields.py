@@ -17,9 +17,9 @@
 
 """Field kinds: the objects a spec field may hold.
 
-Every field implements 'bind(name, **context) -> Binding'. A spec field may
-also hold a plain value (pinned with 'Const'), or a tuple/list containing
-fields (converted to a 'Composed'); see 'as_field()'.
+Every field implements ``bind(name, **context) -> Binding``. A spec field may
+also hold a plain value (pinned with `Const`), or a tuple/list containing
+fields (converted to a `Composed`); see `as_field()`.
 """
 
 
@@ -38,16 +38,16 @@ from .composers import AsSequence, sequence_tag
 class Composed(Field):
     """A target argument assembled from several parts.
 
-    Each part may be any field or plain value (including 'Derived' and nested
-    'Composed'), but not 'DEFAULT'. Parts are bound as separate hyperparameters
-    named by 'encode_tag(name, tag)'. When a configuration is parsed,
-    'combine(**parts)' is called with one keyword per tag to produce the
+    Each part may be any field or plain value (including `Derived` and nested
+    `Composed`), but not ``DEFAULT``. Parts are bound as separate hyperparameters
+    named by ``encode_tag(name, tag)``. When a configuration is parsed,
+    ``combine(**parts)`` is called with one keyword per tag to produce the
     argument. Use this for tuple-valued arguments, ordered ranges (see
-    'AsRange'), or objects built from several searched values.
+    `AsRange`), or objects built from several searched values.
 
-    If 'combine' is a dataclass instance, its fields are resolved against the
+    If `combine` is a dataclass instance, its fields are resolved against the
     context arguments at bind time, so a composer may depend on the context
-    (e.g., a 'Derived' feature count). Plain functions are used unchanged.
+    (e.g., a `Derived` feature count). Plain functions are used unchanged.
 
     A composed argument is gated as a unit (all parts or none) and cannot be
     the parent of a rule.
@@ -59,7 +59,7 @@ class Composed(Field):
     def bind(self, name: str, /, **context: Any) -> Binding:
         """Bind every part under its tagged name and record the combine recipe.
 
-        Raises 'ValueError' if a part binds to nothing (e.g., 'DEFAULT').
+        Raises `ValueError` if a part binds to nothing (e.g., ``DEFAULT``).
         """
         hparams: list[Hyperparameter] = []
         composed_args: list[ComposedArg] = []
@@ -84,21 +84,21 @@ class Composed(Field):
 class Const(Field):
     """A fixed value passed to the target.
 
-    Any value is allowed, including 'None', which is passed explicitly (use
-    'DEFAULT' to omit an argument instead). Bound as a 'ConfigSpace.Constant'.
+    Any value is allowed, including ``None``, which is passed explicitly (use
+    ``DEFAULT`` to omit an argument instead). Bound as a `ConfigSpace.Constant`.
     """
 
     value: Any
 
     def bind(self, name: str, /, **_context: Any) -> Binding:
-        """Bind to a 'Constant' holding the boxed value."""
+        """Bind to a `Constant` holding the boxed value."""
         return Binding((Constant(name, box(self.value)),))
 
 
 class Default(Field):
     """Marker for an omitted argument: the target uses its own default.
 
-    Binds to nothing. Use the 'DEFAULT' instance instead of creating new ones.
+    Binds to nothing. Use the ``DEFAULT`` instance instead of creating new ones.
     """
 
     def bind(self, _name: str, /, **_context: Any) -> Binding:
@@ -110,10 +110,10 @@ class Default(Field):
 class Derived(Field):
     """A value computed from the context when the spec is compiled.
 
-    'func' receives the context mapping and may return a plain value, 'DEFAULT',
-    or any field (including another 'Derived'), which is then bound normally.
-    'Derived' may also appear inside 'Searched' keyword arguments (e.g., a
-    bound), 'Composed' parts, and dataclass composer fields. There it must
+    `func` receives the context mapping and may return a plain value, ``DEFAULT``,
+    or any field (including another `Derived`), which is then bound normally.
+    `Derived` may also appear inside `Searched` keyword arguments (e.g., a
+    bound), `Composed` parts, and dataclass composer fields. There it must
     resolve to a plain value, or to a field where a field is allowed.
 
     Use named module-level functions instead of lambdas if specs will be pickled.
@@ -122,7 +122,7 @@ class Derived(Field):
     func: Callable
 
     def __call__(self, /, **context) -> Any:
-        """Return the raw result of 'func(context)' without binding it."""
+        """Return the raw result of ``func(context)`` without binding it."""
         return self.func(**context)
 
     def bind(self, name: str, /, **context: Any) -> Binding:
@@ -134,12 +134,12 @@ class Derived(Field):
 class Searched(Field):
     """A hyperparameter searched over by ConfigSpace.
 
-    'factory' is a ConfigSpace hyperparameter constructor (e.g., 'Float',
-    'Integer', 'Categorical') and the keyword arguments are forwarded to it.
+    `factory` is a ConfigSpace hyperparameter constructor (e.g., `Float`,
+    `Integer`, `Categorical`) and the keyword arguments are forwarded to it.
     The hyperparameter's name is assigned when the field binds, so passing
-    'name' is an error. 'Derived' values in the keyword arguments are resolved
+    ``name`` is an error. `Derived` values in the keyword arguments are resolved
     against the context first. Categorical items and defaults are boxed so
-    arbitrary values survive (see 'ValueWrapper'). The 'searched_*' helpers
+    arbitrary values survive (see `ValueWrapper`). The ``searched_*()`` helpers
     are shorthand for the common cases.
     """
 
@@ -154,7 +154,7 @@ class Searched(Field):
     ) -> None:
         """Store the hyperparameter factory and a copy of its keyword arguments.
 
-        Raises 'TypeError' if 'name' is passed.
+        Raises `TypeError` if ``name`` is passed.
         """
         if "name" in kwargs:
             raise TypeError("'name' is assigned by the builder")
@@ -173,10 +173,10 @@ class Searched(Field):
 
 
 def as_field(value: Any) -> Field:
-    """Convert any value to a 'Field'.
+    """Convert any value to a `Field`.
 
-    Returns 'Field' as-is. Tuples and lists with at least one 'Field' element
-    are converted to a 'Composed'. Everything else is converted to 'Const'.
+    Returns `Field` as-is. Tuples and lists with at least one `Field` element
+    are converted to a `Composed`. Everything else is converted to `Const`.
     """
     if isinstance(value, Field):
         return value
@@ -189,9 +189,9 @@ def as_field(value: Any) -> Field:
 
 
 def _resolve_composer(composer: Callable, /, **context: Any) -> Any:
-    """Return the composer with any 'Derived' dataclass fields resolved.
+    """Return the composer with any `Derived` dataclass fields resolved.
 
-    Functions, 'partial' objects, and classes are returned unchanged.
+    Functions, `partial` objects, and classes are returned unchanged.
     """
     if not is_dataclass(composer) or isinstance(composer, type):
         return composer
@@ -211,10 +211,10 @@ def _rebuild(original: Any, items: Iterable[Any]) -> Any:
 
 
 def _resolve(value: Any, /, **context: Any) -> Any:
-    """Resolve 'Derived' and 'Const' wrappers in a plain value.
+    """Resolve `Derived` and `Const` wrappers in a plain value.
 
     Recurses through tuples, lists, and dict values (not keys). Fields that
-    cannot be a plain value ('Searched', 'Composed', 'Default') raise 'TypeError'.
+    cannot be a plain value (`Searched`, `Composed`, `Default`) raise `TypeError`.
     """
     if isinstance(value, Derived):
         return _resolve(value(**context), **context)

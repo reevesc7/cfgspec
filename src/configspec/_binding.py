@@ -28,11 +28,11 @@ from ConfigSpace.hyperparameters import Hyperparameter
 class ValueBox:
     """Opaque box for the value of a constant or categorical hyperparameter.
 
-    Arbitrary values ('None', tuple, bools, callables, ...) can be rejected,
-    coerced, or conflated by ConfigSpace (e.g., 'True' and '1' compare equal).
+    Arbitrary values (``None``, tuple, bools, callables, ...) can be rejected,
+    coerced, or conflated by ConfigSpace (e.g., ``True`` and ``1`` compare equal).
     Boxing them keeps the original value intact. Fields box values when they
-    bind, 'KwargParser' unboxes sampled values, and rules compare against
-    unboxed values (see 'unbox()').
+    bind, `KwargParser` unboxes sampled values, and rules compare against
+    unboxed values (see `unbox()`).
     """
 
     value: Any
@@ -42,9 +42,9 @@ class ValueBox:
 class ComposedArg:
     """Recipe for assembling one target argument from several hyperparameters.
 
-    'name' is the target argument, 'tags' are the ordered tags of its parts,
-    and 'combine' is called with one keyword per tag. Each part lives in the
-    space under the name given by 'encode_tag(name, tag)'.
+    ``name`` is the target argument, ``tags`` are the ordered tags of its parts,
+    and ``combine`` is called with one keyword per tag. Each part lives in the
+    space under the name given by `encode_tag()`.
     """
 
     name: str
@@ -60,9 +60,9 @@ class ComposedArg:
 class Binding:
     """Everything a field contributes to a compiled spec.
 
-    'hparams' are the hyperparameters to add to the space. An empty tuple means
+    `hparams` are the hyperparameters to add to the space. An empty tuple means
     the argument is omitted and the target uses its own default.
-    'composed_args' are the recipes the parser needs to rebuild composed
+    `composed_args` are the recipes the parser needs to rebuild composed
     arguments. Inner (nested) recipes are ordered before the recipes that use them.
     """
 
@@ -74,9 +74,9 @@ class Binding:
 class Field(Protocol):
     """Protocol for objects that can bind themselves to an argument name.
 
-    'bind()' receives the argument name (or a tagged name, for a part of a
-    'Composed') and the search-space context, and returns a 'Binding'.
-    Any object with a compatible 'bind()' method counts as a 'Field'.
+    `bind()` receives the argument name (or a tagged name, for a part of a
+    `Composed`) and the search-space context, and returns a `Binding`.
+    Any object with a compatible `bind()` method counts as a `Field`.
     """
 
     def bind(self, name: str, /, **context: Any) -> Binding:
@@ -89,14 +89,14 @@ def box(value: Any) -> ValueBox:
 
 
 def unbox(value: Any) -> Any:
-    """Return the value inside a 'ValueWrapper'; anything else is returned as-is."""
+    """Return the value inside a `ValueBox`; anything else is returned as-is."""
     return value.value if isinstance(value, ValueBox) else value
 
 
 def encode_tag(name: str, tag: str) -> str:
     """Return the hyperparameter name of one part of a composed argument.
 
-    For example, 'encode_tag("kernel", "lo")' is '"kernel_@lo"'. The '@' keeps
-    part names from colliding with real target argument names.
+    For example, ``encode_tag("kernel", "lo")`` is ``"kernel_@lo"``. The ``"@"``
+    keeps part names from colliding with real target argument names.
     """
     return f"{name}_@{tag}"

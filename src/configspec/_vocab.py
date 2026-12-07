@@ -30,19 +30,19 @@ DEFAULT = Default()
 
 
 def searched_b(**kwargs: Any) -> Searched:
-    """Sugar for a 'Searched(ConfigSpace.Categorical)' field over True and False.
+    """Sugar for a ``Searched(ConfigSpace.Categorical)`` field over True and False.
 
-    Keyword arguments are forwarded to 'ConfigSpace.Categorical'.
+    Keyword arguments are forwarded to `ConfigSpace.Categorical`.
     """
     return Searched(Categorical, items=(True, False), **kwargs)
 
 
 def searched_c(*items: Any | Derived, **kwargs: Any) -> Searched:
-    """Sugar for a 'Searched(ConfigSpace.Categorical)' field.
+    """Sugar for a ``Searched(ConfigSpace.Categorical)`` field.
 
-    Items may be any values, including 'None' and tuples, or 'Derived' values
+    Items may be any values, including ``None`` and tuples, or `Derived` values
     resolved against the context at bind time. Keyword arguments (e.g.,
-    'default', 'weights') are forwarded to 'ConfigSpace.Categorical'.
+    ``default``, ``weights``) are forwarded to `ConfigSpace.Categorical`.
     """
     return Searched(Categorical, items=items, **kwargs)
 
@@ -52,10 +52,10 @@ def searched_f(
     hi: SupportsFloat | Derived,
     **kwargs: Any,
 ) -> Searched:
-    """Sugar for a 'Searched(ConfigSpace.Float)' field over [lo, hi].
+    """Sugar for a ``Searched(ConfigSpace.Float)`` field over [lo, hi].
 
-    Bounds may be 'Derived' values. Keyword arguments (e.g., 'log', 'default')
-    are forwarded to 'ConfigSpace.Float'.
+    Bounds may be `Derived` values. Keyword arguments (e.g., ``log``, ``default``)
+    are forwarded to `ConfigSpace.Float`.
     """
     return Searched(Float, bounds=(lo, hi), **kwargs)
 
@@ -65,9 +65,9 @@ def searched_i(
     hi: SupportsIndex | Derived,
     **kwargs: Any,
 ) -> Searched:
-    """Sugar for a 'Searched(ConfigSpace.Integer)' field over [lo, hi].
+    """Sugar for a ``Searched(ConfigSpace.Integer)`` field over [lo, hi].
 
-    Bounds may be 'Derived' values. Keyword arguments (e.g., 'log', 'default')
-    are forwarded to 'ConfigSpace.Integer'.
+    Bounds may be `Derived` values. Keyword arguments (e.g., ``log``, ``default``)
+    are forwarded to `ConfigSpace.Integer`.
     """
     return Searched(Integer, bounds=(lo, hi), **kwargs)

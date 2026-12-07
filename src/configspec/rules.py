@@ -17,8 +17,8 @@
 
 """Gating rules: conditions under which a child argument is active.
 
-A rule is evaluated against a child hyperparameter and returns 'True' (always
-active), 'False' (never active), or a ConfigSpace condition. The first two come
+A rule is evaluated against a child hyperparameter and returns ``True`` (always
+active), ``False`` (never active), or a ConfigSpace condition. The first two come
 from folding statically known parents: pinned values and signature defaults.
 """
 
@@ -58,16 +58,16 @@ class Rule(ABC):
     Rules reference the legal values of parents to determine whether a child is
     active. Subclasses implement:
 
-    - 'is_active(child, lookup)': 'lookup(name)' returns the hyperparameter to
+    - ``is_active(child, lookup)``: ``lookup(name)`` returns the hyperparameter to
       evaluate for a parent (searched, pinned, or a constant holding the
-      target's default). Return 'True' or 'False' when the outcome is static,
+      target's default). Return ``True`` or ``False`` when the outcome is static,
       otherwise a ConfigSpace condition or conjunction.
-    - 'parents()': the names of every parent the rule reads.
-    - 'leaves()': leaf rules yield themselves; combinators yield the leaves of
+    - ``parents()``: the names of every parent the rule reads.
+    - ``leaves()``: leaf rules yield themselves; combinators yield the leaves of
       their children. A combinator that forgets this hides its leaves from
-      checks made by 'Spec.compile()'.
+      checks made by `Spec.compile()`.
 
-    Rules combine with '&' ('AllOf') and '|' ('AnyOf').
+    Rules combine with ``&`` (`AllOf`) and ``|`` (`AnyOf`).
     """
 
     @abstractmethod
@@ -78,8 +78,8 @@ class Rule(ABC):
     ) -> bool | Condition | Conjunction:
         """Evaluate the rule for a child hyperparameter.
 
-        Return 'True' or 'False' if the outcome is already decided, otherwise a
-        ConfigSpace condition on 'child'. 'lookup' maps a parent name to the
+        Return ``True`` or ``False`` if the outcome is already decided, otherwise a
+        ConfigSpace condition on ``child``. ``lookup`` maps a parent name to the
         hyperparameter to evaluate.
         """
 
@@ -95,11 +95,11 @@ class Rule(ABC):
         """
 
     def __and__(self, other: "Rule") -> "AllOf":
-        """Return a rule that is true when both this rule and 'other' are true."""
+        """Return a rule that is true when both this rule and ``other`` are true."""
         return AllOf((self, other))
 
     def __or__(self, other: "Rule") -> "AnyOf":
-        """Return a rule that is true when this rule or 'other' is true."""
+        """Return a rule that is true when this rule or ``other`` is true."""
         return AnyOf((self, other))
 
 
@@ -110,10 +110,10 @@ class LeafRule(Rule, ABC):
     Rules reference the legal values of parents to determine whether a child is
     active. Subclasses implement:
 
-    - 'test(value)': when given a choice from a categorical-like parent, return
+    - ``test(value)``: when given a choice from a categorical-like parent, return
       whether that choice satisfies this rule.
-    - 'on_numerical(child, parent)': logic used when the parent is a numerical
-      hyperparameter. Return 'True' or 'False' when the outcome is static,
+    - ``on_numerical(child, parent)``: logic used when the parent is a numerical
+      hyperparameter. Return ``True`` or ``False`` when the outcome is static,
       otherwise a ConfigSpace condition or conjunction. May forgo definition to
       forgo supporting numerical parents.
     """
@@ -129,7 +129,7 @@ class LeafRule(Rule, ABC):
         child: Hyperparameter,
         parent: NumericalHyperparameter,
     ) -> bool | Condition | Conjunction:
-        """Handle a searched 'Integer' or 'Float' parent; unsupported by default."""
+        """Handle a searched `Integer` or `Float` parent; unsupported by default."""
         _ = child
         raise TypeError(f"{type(self).__name__!r} needs a categorical-like parent; "
             f"received {type(parent).__name__!r}")
@@ -139,10 +139,10 @@ class LeafRule(Rule, ABC):
         child: Hyperparameter,
         lookup: Callable[[str], Hyperparameter],
     ) -> bool | Condition | Conjunction:
-        """Return 'True', 'False', or a 'Condition' or 'Conjunction' on the parent.
+        """Return ``True``, ``False``, or a `Condition` or `Conjunction` on the parent.
 
-        For categorical-like ('CategoricalHyperparameter', 'OrdinalHyperparameter',
-        or 'Constant') parents, the condition is always 'InCondition'.
+        For categorical-like (`CategoricalHyperparameter`, `OrdinalHyperparameter`,
+        or `Constant`) parents, the condition is always `InCondition`.
         """
         parent_hparam = lookup(self.parent)
         if isinstance(parent_hparam, NumericalHyperparameter):
@@ -169,18 +169,18 @@ class In(LeafRule):
     """True if the parent's value is in the given set.
 
     Values are compared unboxed. If every (or no) possible parent value is in
-    the set, the rule folds to 'True' (or 'False'); otherwise it becomes an
-    'InCondition'.
+    the set, the rule folds to ``True`` (or ``False``); otherwise it becomes an
+    `InCondition`.
     """
 
     values: Iterable
 
     def __post_init__(self):
-        """Cast 'values' to 'frozenset'."""
+        """Cast `values` to `frozenset`."""
         object.__setattr__(self, "values", frozenset(self.values))
 
     def test(self, value: Any, /) -> bool:
-        """Return whether the value exists in the 'values' set."""
+        """Return whether the value exists in the `values` set."""
         return value in self.values
 
     def on_numerical(
@@ -188,7 +188,7 @@ class In(LeafRule):
         child: Hyperparameter,
         parent: NumericalHyperparameter,
     ) -> bool | InCondition:
-        """Return 'True', 'False', or an 'OrConjunction' on the parent."""
+        """Return ``True``, ``False``, or an `OrConjunction` on the parent."""
         num_values = set(value for value in self.values if isinstance(value, Real))
         if len(num_values) == 0:
             return False
@@ -212,14 +212,14 @@ class In(LeafRule):
 class Is(LeafRule):
     """True if the parent's value equals the given value.
 
-    Folds to 'True' or 'False' when the outcome is decided; otherwise it
-    becomes an 'EqualsCondition'.
+    Folds to ``True`` or ``False`` when the outcome is decided; otherwise it
+    becomes an `EqualsCondition`.
     """
 
     value: Any
 
     def test(self, value: Any, /) -> bool:
-        """Return whether the value equals 'value'."""
+        """Return whether the value equals `value`."""
         return value == self.value
 
     def on_numerical(
@@ -227,7 +227,7 @@ class Is(LeafRule):
         child: Hyperparameter,
         parent: NumericalHyperparameter,
     ) -> bool | EqualsCondition:
-        """Return 'True', 'False', or a 'EqualsCondition' on the parent."""
+        """Return ``True``, ``False``, or a `EqualsCondition` on the parent."""
         if not isinstance(self.value, Real):
             return False
         if parent.lower == parent.upper == self.value:
@@ -241,20 +241,20 @@ class Is(LeafRule):
 class Not(LeafRule):
     """True if the parent's value differs from the given value.
 
-    Folds to 'True' or 'False' when the outcome is decided; otherwise it
-    becomes a 'NotEqualsCondition'.
+    Folds to ``True`` or ``False`` when the outcome is decided; otherwise it
+    becomes a `NotEqualsCondition`.
 
     Caution: if the parent is itself conditionally active, this rule is true
     whenever the parent is inactive and its signature default differs from the
     given value. ConfigSpace evaluates every condition on an inactive parent as
-    false, so it cannot express that, and 'Spec.compile()' raises. Prefer 'In'
-    or 'Is' for such parents.
+    false, so it cannot express that, and `Spec.compile()` raises. Prefer `In`
+    or `Is` for such parents.
     """
 
     value: Any
 
     def test(self, value: Any, /) -> bool:
-        """Return whether the value does not equal 'value'."""
+        """Return whether the value does not equal `value`."""
         return value != self.value
 
     def on_numerical(
@@ -262,7 +262,7 @@ class Not(LeafRule):
         child: Hyperparameter,
         parent: NumericalHyperparameter,
     ) -> bool | NotEqualsCondition:
-        """Return 'True', 'False', or a 'NotEqualsCondition' on the parent."""
+        """Return ``True``, ``False``, or a `NotEqualsCondition` on the parent."""
         if not isinstance(self.value, Real):
             return True
         if parent.lower > self.value or parent.upper < self.value:
@@ -276,15 +276,15 @@ class Not(LeafRule):
 class IsInstance(LeafRule):
     """True if the parent's value is an instance of the given type(s).
 
-    Folds to 'True' or 'False' when the outcome is decided; otherwise
-    it becomes an 'InCondition' over the matching values.
-    Note that 'bool' is a subclass of 'int'.
+    Folds to ``True`` or ``False`` when the outcome is decided; otherwise
+    it becomes an `InCondition` over the matching values.
+    Note that `bool` is a subclass of `int`.
     """
 
     kind: type | tuple[type, ...]
 
     def test(self, value: Any, /) -> bool:
-        """Return whether the value is an instance of 'kind' (or a subclass)."""
+        """Return whether the value is an instance of `kind` (or a subclass)."""
         return isinstance(value, self.kind)
 
     def on_numerical(
@@ -292,7 +292,7 @@ class IsInstance(LeafRule):
         child: Hyperparameter,
         parent: NumericalHyperparameter,
     ) -> bool:
-        """Return 'True' or 'False'."""
+        """Return ``True`` or ``False``."""
         _ = child
         return isinstance(parent.lower, self.kind)
 
@@ -301,15 +301,15 @@ class IsInstance(LeafRule):
 class Gt(LeafRule):
     """True if the parent's value is greater than the given threshold.
 
-    Folds to 'True' or 'False' when the outcome is decided; otherwise
-    it becomes a 'GreaterThanCondition' or an `InCondition' over the
+    Folds to ``True`` or ``False`` when the outcome is decided; otherwise
+    it becomes a `GreaterThanCondition` or an `InCondition` over the
     matching values.
     """
 
     threshold: float
 
     def test(self, value: Any, /) -> bool:
-        """Return whether the value is greater than 'threshold'."""
+        """Return whether the value is greater than `threshold`."""
         return value > self.threshold
 
     def on_numerical(
@@ -317,7 +317,7 @@ class Gt(LeafRule):
         child: Hyperparameter,
         parent: NumericalHyperparameter,
     ) -> bool | GreaterThanCondition:
-        """Return 'True', 'False', or a 'GreaterThanCondition' on the parent."""
+        """Return ``True``, ``False``, or a `GreaterThanCondition` on the parent."""
         if parent.lower > self.threshold:
             return True
         if parent.upper <= self.threshold:
@@ -329,15 +329,15 @@ class Gt(LeafRule):
 class Lt(LeafRule):
     """True if the parent's value is less than the given threshold.
 
-    Folds to 'True' or 'False' when the outcome is decided; otherwise
-    it becomes a 'LessThanCondition' or an `InCondition' over the
+    Folds to ``True`` or ``False`` when the outcome is decided; otherwise
+    it becomes a `LessThanCondition` or an `InCondition` over the
     matching values.
     """
 
     threshold: float
 
     def test(self, value: Any, /) -> bool:
-        """Return whether the value is less than 'threshold'."""
+        """Return whether the value is less than `threshold`."""
         return value < self.threshold
 
     def on_numerical(
@@ -345,7 +345,7 @@ class Lt(LeafRule):
         child: Hyperparameter,
         parent: NumericalHyperparameter,
     ) -> bool | LessThanCondition:
-        """Return 'True', 'False', or a 'LessThanCondition' on the parent."""
+        """Return ``True``, ``False``, or a `LessThanCondition` on the parent."""
         if parent.upper < self.threshold:
             return True
         if parent.lower >= self.threshold:
@@ -357,9 +357,9 @@ class Lt(LeafRule):
 class AllOf(Rule):
     """True if every given rule is true.
 
-    Static results are folded: any 'False' makes the result 'False', and rules
+    Static results are folded: any ``False`` makes the result ``False``, and rules
     that are always true are dropped. The remaining conditions are joined with
-    an 'AndConjunction'.
+    an `AndConjunction`.
     """
 
     rules: tuple[Rule, ...]
@@ -395,9 +395,9 @@ class AllOf(Rule):
 class AnyOf(Rule):
     """True if at least one given rule is true.
 
-    Static results are folded: any 'True' makes the result 'True', and rules
+    Static results are folded: any ``True`` makes the result ``True``, and rules
     that are never true are dropped. The remaining conditions are joined with
-    an 'OrConjunction'.
+    an `OrConjunction`.
     """
 
     rules: tuple[Rule, ...]
@@ -437,23 +437,5 @@ def _choices(hparam: Hyperparameter) -> list[Any]:
         return list(hparam.sequence)
     if isinstance(hparam, Constant):
         return [hparam.value]
-    raise TypeError("'parent' must be a categorical hyperparameter or constant, "
-        f"got {type(hparam).__name__!r}")
-
-
-# def _choices_match(
-#     hparam: Hyperparameter,
-#     to_match: Iterable,
-# ) -> bool | list[Any]:
-#     """Compare a parent's choices to a set of unboxed values.
-#
-#     Returns 'True' if every choice matches, 'False' if none does, and otherwise
-#     the matching choices (still boxed) in the parent's order.
-#     """
-#     choices = _choices(hparam)
-#     live_activating = [choice for choice in choices if unbox(choice) in to_match]
-#     if len(live_activating) == 0:
-#         return False
-#     if len(live_activating) == len(choices):
-#         return True
-#     return live_activating
+    raise TypeError("Hyperparameter must be a categorical-like; "
+        f"received {type(hparam).__name__!r}")
