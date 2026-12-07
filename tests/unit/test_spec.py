@@ -270,6 +270,14 @@ class TestGatedSampling:
             seen.add(kwargs["kernel"])
         assert seen == set(allowed)
 
+    def test_omitted_fields(self):
+        compiled = ToyKernelRidgeSpec(
+            kernel="rbf",
+            gamma=0.1,
+            coef0=1.0,
+        ).compile(ToyKernelRidge)
+        assert len(compiled.omitted_fields ^ {"alpha", "degree", "coef0"}) == 0
+
     def test_pinned_parent_collapses_conditions(self):
         spec = ToyKernelRidgeSpec(
             kernel="poly",

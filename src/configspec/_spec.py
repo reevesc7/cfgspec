@@ -44,6 +44,7 @@ class CompiledSpec:
     target: Callable
     space: ConfigurationSpace
     parser: KwargParser
+    fields: frozenset[str]
 
     def seed(self, seed: int) -> None:
         """Seed the configuration space.
@@ -63,6 +64,11 @@ class CompiledSpec:
         Usage: ``compiled.target(**compiled.sample())``.
         """
         return self.parser(self.space.sample_configuration())
+
+    @property
+    def omitted_fields(self) -> frozenset[str]:
+        """Fields statically left as `target` signature default."""
+        return self.fields - self.space.keys()
 
 
 @dataclass(frozen=True, kw_only=True)
