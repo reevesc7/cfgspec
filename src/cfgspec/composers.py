@@ -1,4 +1,4 @@
-# configspec - Specification logic for working with ConfigSpace
+# cfgspec - Specification logic for ConfigSpace
 # Copyright (C) 2026  Chris Reeves
 #
 # This program is free software: you can redistribute it and/or modify

@@ -2,9 +2,9 @@ import pickle
 
 import pytest
 
-from configspec import KwargParser
-from configspec._binding import ComposedArg, box
-from configspec.composers import AsSequence
+from cfgspec import KwargParser
+from cfgspec._binding import ComposedArg, box
+from cfgspec.composers import AsSequence
 
 
 def arg(name="rng", tags=("0", "1")):

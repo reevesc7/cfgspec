@@ -2,7 +2,7 @@ import pickle
 
 import pytest
 
-from configspec.composers import (
+from cfgspec.composers import (
     AsRange,
     AsSequence,
     SearchedOrValue,

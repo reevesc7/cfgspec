@@ -6,7 +6,7 @@ import pytest
 from ConfigSpace.conditions import Condition, Conjunction, InCondition
 from ConfigSpace.hyperparameters import Constant, Hyperparameter
 
-from configspec import (
+from cfgspec import (
     DEFAULT,
     Composed,
     Field,
@@ -14,10 +14,10 @@ from configspec import (
     searched_c,
     searched_i,
 )
-from configspec._binding import Binding, unbox
-from configspec._fields import Const
-from configspec._gating import Gate, gate
-from configspec.rules import In, Is, Not
+from cfgspec._binding import Binding, unbox
+from cfgspec._fields import Const
+from cfgspec._gating import Gate, gate
+from cfgspec.rules import In, Is, Not
 
 
 def target(a="x", b="y", c=1, d=2):

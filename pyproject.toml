@@ -1,6 +1,6 @@
 [project]
-name = "configspec"
-description = "Specification logic for working with ConfigSpace"
+name = "cfgspec"
+description = "Specification logic for ConfigSpace"
 authors = [{ name = "Chris Reeves", email = "reeves.chris.allan@gmail.com" }]
 dynamic = ["version"]
 readme = "README.md"

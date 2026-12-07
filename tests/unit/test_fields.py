@@ -9,7 +9,7 @@ from ConfigSpace.hyperparameters import (
 )
 import pytest
 
-from configspec import (
+from cfgspec import (
     DEFAULT,
     Composed,
     Derived,
@@ -19,9 +19,9 @@ from configspec import (
     searched_f,
     searched_i,
 )
-from configspec._binding import unbox
-from configspec._fields import Const, as_field
-from configspec.composers import AsSequence
+from cfgspec._binding import unbox
+from cfgspec._fields import Const, as_field
+from cfgspec.composers import AsSequence
 
 
 class TestAsField:

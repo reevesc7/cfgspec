@@ -15,15 +15,15 @@ from ConfigSpace.hyperparameters import (
     Hyperparameter,
 )
 
-from configspec import (
+from cfgspec import (
     Field,
     searched_c,
     searched_f,
     searched_i,
 )
-from configspec._binding import unbox
-from configspec._fields import Const
-from configspec.rules import (
+from cfgspec._binding import unbox
+from cfgspec._fields import Const
+from cfgspec.rules import (
     AllOf,
     AnyOf,
     Gt,

@@ -1,6 +1,6 @@
 # configspec
 
-Specification logic for working with
+Specification logic for
 [ConfigSpace](https://github.com/automl/ConfigSpace)
 
 [![CI](https://github.com/reevesc7/configspec/actions/workflows/ci.yml/badge.svg)](

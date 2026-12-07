@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from ConfigSpace import ConfigurationSpace
 
-from configspec import (
+from cfgspec import (
     DEFAULT,
     CompiledSpec,
     Composed,
@@ -25,7 +25,7 @@ from configspec import (
     searched_f,
     searched_i,
 )
-from configspec.rules import In, Is
+from cfgspec.rules import In, Is
 
 
 @dataclass
