@@ -40,17 +40,13 @@ def run(
     return gate(gates, bind(**fields), inspect.signature(target).parameters)
 
 
-def categorical(*items) -> Searched:
-    return searched_c(*items)
-
-
 def child() -> Searched:
     return searched_i(1, 5)
 
 
 class TestUngated:
     def test_fields_without_gates_pass_through(self):
-        hparams, conditions = run({}, a=categorical("x", "y"), c=Const(3))
+        hparams, conditions = run({}, a=searched_c("x", "y"), c=Const(3))
         assert names(hparams) == ["a", "c"] and conditions == []
 
     def test_default_fields_are_omitted(self):
@@ -62,7 +58,7 @@ class TestSearchedParent:
     def test_partial_match_becomes_condition(self):
         hparams, conditions = run(
             {"c": Gate(In("a", frozenset({"x"})))},
-            a=categorical("x", "y"),
+            a=searched_c("x", "y"),
             c=child(),
         )
         assert names(hparams) == ["a", "c"]
@@ -70,18 +66,27 @@ class TestSearchedParent:
         assert isinstance(condition, InCondition)
         assert [unbox(v) for v in condition.values] == ["x"]
 
-    def test_is_rule_produces_equals_condition(self):
+    def test_categorical_parent_produces_in_condition(self):
         _, conditions = run(
             {"c": Gate(Is("a", "x"))},
-            a=categorical("x", "y"),
+            a=searched_c("x", "y"),
             c=child(),
         )
-        assert isinstance(conditions[0], EqualsCondition)
+        assert isinstance(conditions[0], InCondition)
+
+    def test_numerical_parent_produces_other_condition(self):
+        _, conditions = run(
+            {"c": Gate(Is("a", 2))},
+            a=searched_i(1, 3),
+            c=child(),
+        )
+        assert isinstance(conditions[0], Condition)
+        assert not isinstance(conditions[0], InCondition)
 
     def test_all_choices_match_means_no_condition(self):
         hparams, conditions = run(
             {"c": Gate(In("a", frozenset({"x", "y"})))},
-            a=categorical("x", "y"),
+            a=searched_c("x", "y"),
             c=child(),
         )
         assert "c" in names(hparams) and conditions == []
@@ -89,7 +94,7 @@ class TestSearchedParent:
     def test_no_choices_match_drops_child(self):
         hparams, conditions = run(
             {"c": Gate(In("a", frozenset({"z"})))},
-            a=categorical("x", "y"),
+            a=searched_c("x", "y"),
             c=child(),
         )
         assert names(hparams) == ["a"] and conditions == []
@@ -97,7 +102,7 @@ class TestSearchedParent:
     def test_narrowed_parent_filters_rule_values(self):
         hparams, _ = run(
             {"c": Gate(In("a", frozenset({"x"})))},
-            a=categorical("y"),
+            a=searched_c("y"),
             c=child(),
         )
         assert "c" not in names(hparams)
@@ -130,7 +135,7 @@ class TestAbsentParent:
     def test_set_parent_missing_from_signature_okay(self):
         run(
             {"c": Gate(Is("not_present", "x"))},
-            not_present=categorical("x", "y"),
+            not_present=searched_c("x", "y"),
             c=child(),
         )
 
@@ -154,8 +159,8 @@ class TestDroppedParents:
         gates = {"b": Gate(Is("a", "z")), "c": Gate(Is("b", "y"))}
         hparams, conditions = run(
             gates,
-            a=categorical("x", "w"),
-            b=categorical("y", "q"),
+            a=searched_c("x", "w"),
+            b=searched_c("y", "q"),
             c=child(),
         )
         assert names(hparams) == ["a", "c"] and conditions == []
@@ -164,8 +169,8 @@ class TestDroppedParents:
         gates = {"b": Gate(Is("a", "z")), "c": Gate(Is("b", "q"))}
         hparams, _ = run(
             gates,
-            a=categorical("x", "w"),
-            b=categorical("y", "q"),
+            a=searched_c("x", "w"),
+            b=searched_c("y", "q"),
             c=child(),
         )
         assert names(hparams) == ["a"]
@@ -174,8 +179,8 @@ class TestDroppedParents:
         gates = {"b": Gate(Is("a", "z")), "c": Gate(In("b", frozenset({"y"})))}
         hparams, conditions = run(
             gates,
-            a=categorical("x", "w"),
-            b=categorical("y", "q"),
+            a=searched_c("x", "w"),
+            b=searched_c("y", "q"),
             c=child(),
         )
         present = set(names(hparams))
@@ -189,8 +194,8 @@ class TestStructure:
         gates = {"c": Gate(Is("b", 1)), "b": Gate(Is("a", "x"))}
         fields = dict(
             c=child(),
-            b=categorical(1, 2),
-            a=categorical("x", "y"),
+            b=searched_c(1, 2),
+            a=searched_c("x", "y"),
             d=Const(0),
         )
         runs = [[hparam.name for hparam in run(gates, **fields)[0]] for _ in range(3)]
@@ -199,7 +204,7 @@ class TestStructure:
 
     def test_gate_for_missing_field_raises(self):
         with pytest.raises(KeyError, match="missing"):
-            run({"missing": Gate(Is("a", "x"))}, a=categorical("x", "y"))
+            run({"missing": Gate(Is("a", "x"))}, a=searched_c("x", "y"))
 
 
 class TestChains:
@@ -208,27 +213,27 @@ class TestChains:
         hparams, conditions = run(
             gates,
             c=child(),
-            b=categorical(1, 2, 3),
-            a=categorical("x", "y"),
+            b=searched_c(1, 2, 3),
+            a=searched_c("x", "y"),
         )
         assert names(hparams) == ["a", "b", "c"]
         assert {condition.child.name for condition in conditions} == {"b", "c"}
 
     def test_result_is_independent_of_declaration_order(self):
         gates = {"c": Gate(Is("b", 1)), "b": Gate(Is("a", "x"))}
-        forward = run(gates, a=categorical("x", "y"), b=categorical(1, 2), c=child())
-        backward = run(gates, c=child(), b=categorical(1, 2), a=categorical("x", "y"))
+        forward = run(gates, a=searched_c("x", "y"), b=searched_c(1, 2), c=child())
+        backward = run(gates, c=child(), b=searched_c(1, 2), a=searched_c("x", "y"))
         assert names(forward[0]) == names(backward[0])
         assert len(forward[1]) == len(backward[1])
 
     def test_cycle_is_detected(self):
         gates = {"a": Gate(Is("b", 1)), "b": Gate(Is("a", 1))}
         with pytest.raises(CycleError):
-            run(gates, a=categorical(1, 2), b=categorical(1, 2))
+            run(gates, a=searched_c(1, 2), b=searched_c(1, 2))
 
     def test_composed_parent_cannot_gate(self):
         parent = Composed(
-            {"0": categorical("x", "y"), "1": categorical("x", "y")},
+            {"0": searched_c("x", "y"), "1": searched_c("x", "y")},
             lambda **p: tuple(p.values()),
         )
         with pytest.raises(TypeError):
@@ -272,13 +277,13 @@ class TestInactiveValue:
         with pytest.raises(ValueError):
             run(
                 {"c": Gate(Is("a", "x"), inactive_value=0)},
-                a=categorical("x", "y"),
+                a=searched_c("x", "y"),
                 c=child(),
             )
 
     def test_children_see_the_inactive_value(self):
         gates = {"b": Gate(Is("a", "z"), inactive_value="q"), "c": Gate(Is("b", "q"))}
-        hparams, _ = run(gates, a=Const("x"), b=categorical("y", None), c=child())
+        hparams, _ = run(gates, a=Const("x"), b=searched_c("y", None), c=child())
         assert "c" in names(hparams)
 
 
@@ -287,7 +292,7 @@ class TestComposedChild:
         composed = Composed({"lo": child(), "hi": child()}, lambda lo, hi: (lo, hi))
         hparams, conditions = run(
             {"c": Gate(Is("a", "x"))},
-            a=categorical("x", "y"),
+            a=searched_c("x", "y"),
             c=composed,
         )
         assert names(hparams) == ["a", "c_@hi", "c_@lo"]
@@ -304,19 +309,19 @@ class TestConditionalParent:
     def raises_when_default_would_activate_child(self):
         gates = {"b": Gate(Is("a", "x")), "c": Gate(Is("b", "y"))}
         with pytest.raises(ValueError, match="conditional"):
-            run(gates, a=categorical("x", "z"), b=categorical("y", "q"), c=child())
+            run(gates, a=searched_c("x", "z"), b=searched_c("y", "q"), c=child())
 
     def test_not_rule_on_conditional_parent_raises(self):
         gates = {"b": Gate(Is("a", "x")), "c": Gate(Not("b", "q"))}
         with pytest.raises(ValueError):
-            run(gates, a=categorical("x", "z"), b=categorical("y", "q"), c=child())
+            run(gates, a=searched_c("x", "z"), b=searched_c("y", "q"), c=child())
 
     def test_allowed_when_default_does_not_satisfy_rule(self):
         gates = {"b": Gate(Is("a", "x")), "c": Gate(Is("b", "q"))}
         hparams, conditions = run(
             gates,
-            a=categorical("x", "z"),
-            b=categorical("y", "q"),
+            a=searched_c("x", "z"),
+            b=searched_c("y", "q"),
             c=child(),
         )
         assert names(hparams) == ["a", "b", "c"]
@@ -331,10 +336,10 @@ class TestConditionalParent:
         }
         run(
             gates,
-            a=categorical("x", "z"),
-            b=categorical("y", "q"),
+            a=searched_c("x", "z"),
+            b=searched_c("y", "q"),
             c=child(),
-            d=categorical("p", "r"),
+            d=searched_c("p", "r"),
         )
 
     def test_and_with_default_leaf_raises(self):
@@ -345,15 +350,15 @@ class TestConditionalParent:
         with pytest.raises(ValueError):
             run(
                 gates,
-                a=categorical("x", "z"),
-                b=categorical("y", "q"),
+                a=searched_c("x", "z"),
+                b=searched_c("y", "q"),
                 c=child(),
-                d=categorical("p", "r"),
+                d=searched_c("p", "r"),
             )
 
     def test_unconditional_parent_is_unaffected(self):
         gates = {"c": Gate(Is("b", "y"))}
-        run(gates, b=categorical("y", "q"), c=child())
+        run(gates, b=searched_c("y", "q"), c=child())
 
     def test_transitive_conditional_parent_raises(self):
         # 'c' is conditional because 'b' is; 'd' rule is satisfied by 'c' default (1)
@@ -365,9 +370,9 @@ class TestConditionalParent:
         with pytest.raises(ValueError):
             run(
                 gates,
-                a=categorical("x", "z"),
-                b=categorical("y", "q"),
-                c=categorical(1, 2),
+                a=searched_c("x", "z"),
+                b=searched_c("y", "q"),
+                c=searched_c(1, 2),
                 d=child(),
             )
 
