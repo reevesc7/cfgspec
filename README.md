@@ -21,8 +21,9 @@ scikit-learn model, each serving a different problem space:
 ```python
 from dataclasses import dataclass
 from typing import Callable
-from cfgspec import (DEFAULT, Derived, Field, Gate, In, Is, Spec,
+from cfgspec import (DEFAULT, Derived, Field, Gate, Spec,
     searched_c, searched_f, searched_i)
+from cfgspec.rules import In, Is
 
 
 # Define the spec.
@@ -31,12 +32,12 @@ class SVCSpec(Spec):
     # Gates determine legal value combinations.
     gates = frozendict({
         "degree": Gate(Is("kernel", "poly")),
-        "gamma": Gate(In("kernel", frozenset({"rbf", "poly", "sigmoid"}))),
-        "coef0": Gate(In("kernel", frozenset({"poly", "sigmoid"}))),
+        "gamma": Gate(In("kernel", ("rbf", "poly", "sigmoid"))),
+        "coef0": Gate(In("kernel", ("poly", "sigmoid"))),
     })
 
     # Fields determine the names and accepted types of arguments.
-    # 'DEFAULT' falls back to the signature defaults of the target callable.
+    # 'DEFAULT' falls back to the signature defaults of the target.
     C: Field | float = DEFAULT
     kernel: Field | str | Callable = DEFAULT
     degree: Field | int = DEFAULT
@@ -66,7 +67,7 @@ SVC_TABULAR = SVCSpec(
 SVC_EMBEDDING = SVCSpec(
     C=searched_f(1e-1, 1e2, log=True),
     kernel="rbf",
-    # Gamma search range, determined by context kwargs at compile time.
+    # Gamma range, determined by context kwargs at compile time.
     gamma=searched_f(
         Derived(lambda **ctx: 0.1 / ctx["n_features"]),
         Derived(lambda **ctx: 10.0 / ctx["n_features"]),
@@ -96,7 +97,7 @@ def block(n_layers: int, layers_size: int) -> list[int]:
 
 # Invoke the composer in instantiations with 'Composed'.
 MLP_TABULAR = MLPClassifierSpec(
-    # Automatically decomposes to two 'int' hyperparameters for sampling
+    # Decomposes to two 'int' hyperparameters for sampling
     # and uses the above 'block()' to recompose to 'list[int]'.
     hidden_layer_sizes=Composed({
         "n_layers": searched_i(1, 3),
