@@ -70,11 +70,11 @@ def test_rule_is_abstract():
 
 class TestIn:
     def test_partial_match_is_an_in_condition(self):
-        rule = In("a", frozenset({"x"}))
+        rule = In("a", {"x"})
         out = rule.is_active(CHILD, lookup_of(categorical("a", "x", "y")))
         assert isinstance(out, InCondition)
         assert values_of(out) == ["x"]
-        rule = In("a", frozenset({"x", 1}))
+        rule = In("a", ["x", 1])
         out = rule.is_active(CHILD, lookup_of(categorical("a", "x", 1, 2)))
         assert isinstance(out, InCondition)
         assert values_of(out) == ["x", 1]
@@ -85,7 +85,7 @@ class TestIn:
         assert values_of(out) == [1]
 
     def test_values_follow_parent_choice_order(self):
-        rule = In("a", frozenset({"z", "x"}))
+        rule = In("a", ("z", "x"))
         out = rule.is_active(CHILD, lookup_of(categorical("a", "x", "y", "z")))
         assert isinstance(out, InCondition)
         assert values_of(out) == ["x", "z"]
