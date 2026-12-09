@@ -138,3 +138,15 @@ assert isinstance(compiled.parser, KwargParser)
 compiled.seed(271828)
 mlp = compiled.target(**compiled.sample())
 ```
+
+## Installation
+
+cfgspec is available on PyPI.
+
+```
+pip install cfgspec
+```
+
+```
+uv add cfgspec
+```
