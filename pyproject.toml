@@ -10,11 +10,6 @@ license-files = ["COPYING", "COPYING.LESSER"]
 dependencies = [
     "configspace>=1.1.1,<2.0.0",
 ]
-
-[dependency-groups]
-dev = [
-    "pytest>=9.0.0",
-]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
@@ -22,6 +17,11 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.0",
 ]
 
 [project.urls]
