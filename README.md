@@ -3,9 +3,10 @@
 Specification logic for
 [ConfigSpace](https://github.com/automl/ConfigSpace)
 
-[![CI](https://github.com/reevesc7/cfgspec/actions/workflows/ci.yml/badge.svg)](
-    https://github.com/reevesc7/cfgspec/actions/workflows/ci.yml
-)
+[![CI](https://github.com/reevesc7/cfgspec/actions/workflows/ci.yml/badge.svg)](https://github.com/reevesc7/cfgspec/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/cfgspec.svg)](https://pypi.org/project/cfgspec/)
+[![Python](https://img.shields.io/pypi/pyversions/cfgspec.svg)](https://pypi.org/project/cfgspec/)
+[![License](https://img.shields.io/pypi/l/cfgspec.svg)](https://github.com/reevesc7/cfgspec/blob/main/COPYING.LESSER)
 
 ## Overview
 
